@@ -12,6 +12,9 @@ in
   time.timeZone = "UTC";
   i18n.defaultLocale = "en_US.UTF-8";
 
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
   services.xserver.enable = true;
   services.xserver.displayManager.startx.enable = true;
 
@@ -26,7 +29,7 @@ in
     dmenu
     firefox
     vxwm
-    xorg.xinit
+    xinit
     xsetroot
   ];
 
