@@ -1,6 +1,7 @@
 { lib
 , stdenv
 , fetchzip
+, perl
 , pkg-config
 , libdrm
 , libX11
@@ -23,7 +24,7 @@ stdenv.mkDerivation rec {
 
   sourceRoot = "source/vcompmgr";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [ perl pkg-config ];
 
   buildInputs = [
     libdrm
@@ -39,8 +40,11 @@ stdenv.mkDerivation rec {
   postPatch = ''
     cp ${./config.h} config.h
 
-    substituteInPlace vcompmgr.c \
-      --replace-fail 'if (!w->a.override_redirect && !w->zoom_excluded && !zoom_is_fullscreen(w)) continue;' 'if (!w->zoom_excluded && !zoom_is_fullscreen(w)) continue;'
+    perl -0pi -e 's@static void\nrun_fades\(Display \*dpy\)\n\{@static Bool\nwin_is_vxwm_bar(win *w)\n{\n\tif (!w || !w->a.override_redirect)\n\t\treturn False;\n\n\treturn (w->wm_name  && strcmp(w->wm_name,  "vxwm") == 0) ||\n\t       (w->wm_class && strcmp(w->wm_class, "vxwm") == 0);\n}\n\nstatic void\nrun_fades(Display *dpy)\n{@s' vcompmgr.c
+
+    perl -0pi -e 's@if \(w->windowType == winDesktopAtom\) continue;\n\t\tif \(w->zoom_excluded\)           continue;@if (w->windowType == winDesktopAtom) continue;\n\t\tif (win_is_vxwm_bar(w))         continue;\n\t\tif (w->zoom_excluded)           continue;@' vcompmgr.c
+
+    perl -0pi -e 's@if \(!w->zoom_excluded && !zoom_is_fullscreen\(w\)\) continue;@if (!win_is_vxwm_bar(w) && !w->zoom_excluded && !zoom_is_fullscreen(w))\n\t\t\tcontinue;@' vcompmgr.c
   '';
 
   makeFlags = [ "PREFIX=$(out)" ];

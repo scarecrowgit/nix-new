@@ -94,7 +94,7 @@ static const char *dmenucmd[] = {
   "-sb", selbgcolor, "-sf", selfgcolor,
   NULL
 };
-static const char *termcmd[] = { "xterm", NULL };
+static const char *termcmd[] = { "kitty", NULL };
 
 #if ZOOM
 static const char *zoomin[] = { "vcompmgr", "-Z", "+0.15", NULL };

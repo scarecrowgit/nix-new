@@ -2,7 +2,6 @@
 
 let
   cfg = config.desktop.vxwm;
-  vcompmgr = pkgs.callPackage ../packages/vcompmgr { };
   vxwm = pkgs.callPackage ../packages/vxwm { };
 in
 {
@@ -18,7 +17,7 @@ in
       alacritty
       dbus
       dmenu
-      vcompmgr
+      picom
       vxwm
       xterm
       xinit
@@ -29,15 +28,17 @@ in
       mode = "0555";
       text = ''
         #!${pkgs.runtimeShell}
+        exec ${pkgs.dbus}/bin/dbus-run-session ${pkgs.runtimeShell} <<'EOF'
         ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr
-        ${vcompmgr}/bin/vcompmgr &
+        ${pkgs.picom}/bin/picom &
 
         while true; do
           ${pkgs.xsetroot}/bin/xsetroot -name "$(date '+%Y-%m-%d %H:%M')"
           sleep 30
         done &
 
-        exec ${pkgs.dbus}/bin/dbus-run-session ${vxwm}/bin/vxwm
+        exec ${vxwm}/bin/vxwm
+        EOF
       '';
     };
   };
