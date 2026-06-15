@@ -35,6 +35,10 @@ in
     dbus
     dmenu
     firefox
+    git
+    kitty
+    opencode
+    vim
     vxwm
     xinit
     xterm
