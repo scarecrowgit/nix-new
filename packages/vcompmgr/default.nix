@@ -37,8 +37,7 @@ stdenv.mkDerivation rec {
   ];
 
   postPatch = ''
-    substituteInPlace vcompmgr.c \
-      --replace-fail 'FilterBilinear' 'FilterNearest'
+    cp ${./config.h} config.h
   '';
 
   makeFlags = [ "PREFIX=$(out)" ];
