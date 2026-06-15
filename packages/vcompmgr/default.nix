@@ -38,6 +38,9 @@ stdenv.mkDerivation rec {
 
   postPatch = ''
     cp ${./config.h} config.h
+
+    substituteInPlace vcompmgr.c \
+      --replace-fail 'if (!w->a.override_redirect && !w->zoom_excluded && !zoom_is_fullscreen(w)) continue;' 'if (!w->zoom_excluded && !zoom_is_fullscreen(w)) continue;'
   '';
 
   makeFlags = [ "PREFIX=$(out)" ];

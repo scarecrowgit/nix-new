@@ -20,10 +20,6 @@ stdenv.mkDerivation rec {
     hash = "sha256-W6BS8V34wCsNj2S9eg+c2YQZ80PX0MDmVZDQkSF68mA=";
   };
 
-  patches = [
-    ./bar-dock.patch
-  ];
-
   buildInputs = [
     dbus
     fontconfig
