@@ -10,13 +10,16 @@ in
   config = lib.mkIf cfg.enable {
     services.xserver.enable = true;
     services.xserver.displayManager.startx.enable = true;
+    services.xserver.xkb.layout = lib.mkDefault "us";
+    services.xserver.xkb.variant = lib.mkDefault "";
 
     environment.systemPackages = with pkgs; [
       alacritty
       dbus
       dmenu
       vxwm
-      xorg.xinit
+      xterm
+      xinit
       xsetroot
     ];
 

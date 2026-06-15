@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   vxwm = pkgs.callPackage ../../packages/vxwm { };
@@ -17,6 +17,13 @@ in
 
   services.xserver.enable = true;
   services.xserver.displayManager.startx.enable = true;
+  services.xserver.videoDrivers = [ "amdgpu" ];
+  services.xserver.xkb.layout = "us";
+  services.xserver.xkb.variant = "";
+  services.displayManager.sddm.enable = lib.mkForce false;
+
+  # Boot to a text console so startx launches a clean X11 session.
+  systemd.defaultUnit = lib.mkForce "multi-user.target";
 
   users.users.vxwwx = {
     isNormalUser = true;
@@ -30,6 +37,7 @@ in
     firefox
     vxwm
     xinit
+    xterm
     xsetroot
   ];
 

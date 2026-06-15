@@ -94,7 +94,7 @@ static const char *dmenucmd[] = {
   "-sb", selbgcolor, "-sf", selfgcolor,
   NULL
 };
-static const char *termcmd[] = { "alacritty", NULL };
+static const char *termcmd[] = { "xterm", NULL };
 
 static const Key keys[] = {
   /* modifier                key        function        argument */
