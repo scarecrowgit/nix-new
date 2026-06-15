@@ -30,7 +30,7 @@ in
       text = ''
         #!${pkgs.runtimeShell}
         ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr
-        ${vcompmgr}/bin/vcompmgr -c -f -D 5 -m 0.1 -M 3 -u 220 -b 0.22,1.0,0.36,1.0 &
+        ${vcompmgr}/bin/vcompmgr -m 0.1 -M 3 -u 220 -b 0.22,1.0,0.36,1.0 &
 
         while true; do
           ${pkgs.xsetroot}/bin/xsetroot -name "$(date '+%Y-%m-%d %H:%M')"

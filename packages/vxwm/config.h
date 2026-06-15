@@ -29,7 +29,7 @@ static MAYBE_CONST char *colors[][3] = {
 static const unsigned int gappx = 8;
 #endif
 
-#define BAR_ALWAYS_ON_TOP 1
+#define BAR_ALWAYS_ON_TOP 0
 
 #if INFINITE_TAGS
 #define PINNED_WINDOWS_ALWAYS_ON_TOP 1

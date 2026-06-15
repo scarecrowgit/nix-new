@@ -21,7 +21,7 @@
 
 /* Tagging */
 #define TAG_TO_TAG 1
-#define SLOWER_TAGS_ANIMATION 0
+#define SLOWER_TAGS_ANIMATION 1
 #define WINDOWMAP 1
 #define PDWM_LIKE_TAGS_ANIMATION 0
 
