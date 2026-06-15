@@ -1,0 +1,49 @@
+{ pkgs, ... }:
+
+let
+  vxwm = pkgs.callPackage ../packages/vxwm { };
+in
+{
+  imports = [
+    ./hardware-configuration.nix
+  ];
+
+  networking.hostName = "nixos";
+  time.timeZone = "UTC";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  services.xserver.enable = true;
+  services.xserver.displayManager.startx.enable = true;
+
+  users.users.vxwwx = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" "video" "input" ];
+  };
+
+  environment.systemPackages = with pkgs; [
+    alacritty
+    dbus
+    dmenu
+    firefox
+    vxwm
+    xorg.xinit
+    xsetroot
+  ];
+
+  environment.etc."X11/xinit/xinitrc" = {
+    mode = "0555";
+    text = ''
+      #!${pkgs.runtimeShell}
+      ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr
+
+      while true; do
+        ${pkgs.xsetroot}/bin/xsetroot -name "$(date '+%Y-%m-%d %H:%M')"
+        sleep 30
+      done &
+
+      exec ${pkgs.dbus}/bin/dbus-run-session ${vxwm}/bin/vxwm
+    '';
+  };
+
+  system.stateVersion = "25.05";
+}
