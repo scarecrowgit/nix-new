@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  vxwm = pkgs.callPackage ../packages/vxwm { };
+  vxwm = pkgs.callPackage ../../packages/vxwm { };
 in
 {
   imports = [
