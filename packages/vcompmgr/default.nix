@@ -36,6 +36,11 @@ stdenv.mkDerivation rec {
     xorgproto
   ];
 
+  postPatch = ''
+    substituteInPlace vcompmgr.c \
+      --replace-fail 'FilterBilinear' 'FilterNearest'
+  '';
+
   makeFlags = [ "PREFIX=$(out)" ];
 
   meta = {
