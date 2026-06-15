@@ -96,6 +96,12 @@ static const char *dmenucmd[] = {
 };
 static const char *termcmd[] = { "xterm", NULL };
 
+#if ZOOM
+static const char *zoomin[] = { "vcompmgr", "-Z", "+0.15", NULL };
+static const char *zoomout[] = { "vcompmgr", "-Z", "-0.15", NULL };
+static const char *zoomreset[] = { "vcompmgr", "-Z", "1", NULL };
+#endif
+
 static const Key keys[] = {
   /* modifier                key        function        argument */
   { MODKEY,                  XK_p,      spawn,          {.v = dmenucmd } },
@@ -167,6 +173,11 @@ static const Key keys[] = {
   { ALTERNATE_MODKEY,        XK_Up,     focusdir,       {.i = 2 } },
   { ALTERNATE_MODKEY,        XK_Down,   focusdir,       {.i = 3 } },
 #endif
+#if ZOOM
+  { ALTERNATE_MODKEY,        XK_r,      spawn,          {.v = zoomreset } },
+  { ALTERNATE_MODKEY,        XK_equal,  spawn,          {.v = zoomin } },
+  { ALTERNATE_MODKEY,        XK_minus,  spawn,          {.v = zoomout } },
+#endif
 };
 
 /* button definitions */
@@ -175,6 +186,12 @@ static const Button buttons[] = {
   { ClkRootWin,   MODKEY|ShiftMask, Button1, movecanvasmouse, {.f = 1.5 } },
   { ClkClientWin, MODKEY|ShiftMask, Button1, movecanvasmouse, {.f = 1.5 } },
   { ClkRootWin,   0,                Button1, movecanvasmouse, {.f = 1.5 } },
+#endif
+#if ZOOM
+  { ClkRootWin,   MODKEY,           SCROLL_UP,   spawn, {.v = zoomin } },
+  { ClkRootWin,   MODKEY,           SCROLL_DOWN, spawn, {.v = zoomout } },
+  { ClkClientWin, MODKEY,           SCROLL_UP,   spawn, {.v = zoomin } },
+  { ClkClientWin, MODKEY,           SCROLL_DOWN, spawn, {.v = zoomout } },
 #endif
   { ClkLtSymbol,  0,                Button1, setlayout,       {0} },
   { ClkLtSymbol,  0,                Button3, setlayout,       {.v = &layouts[2]} },

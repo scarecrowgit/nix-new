@@ -5,7 +5,7 @@
 /* Keep the signature feature enabled, but drop optional integrations. */
 #define INFINITE_TAGS 1
 #define IT_SHOW_COORDINATES_IN_BAR 1
-#define ZOOM 0
+#define ZOOM 1
 
 /* Move/Resize */
 #define BETTER_RESIZE 1

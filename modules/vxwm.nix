@@ -2,6 +2,7 @@
 
 let
   cfg = config.desktop.vxwm;
+  vcompmgr = pkgs.callPackage ../packages/vcompmgr { };
   vxwm = pkgs.callPackage ../packages/vxwm { };
 in
 {
@@ -17,33 +18,19 @@ in
       alacritty
       dbus
       dmenu
-      picom
+      vcompmgr
       vxwm
       xterm
       xinit
       xsetroot
     ];
 
-    environment.etc."xdg/picom.conf".text = ''
-      backend = "glx";
-      vsync = true;
-
-      shadow = true;
-      fading = true;
-      fade-in-step = 0.04;
-      fade-out-step = 0.04;
-      fade-delta = 5;
-
-      inactive-opacity = 0.95;
-      active-opacity = 1.0;
-    '';
-
     environment.etc."X11/xinit/xinitrc" = {
       mode = "0555";
       text = ''
         #!${pkgs.runtimeShell}
         ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr
-        ${pkgs.picom}/bin/picom --config /etc/xdg/picom.conf &
+        ${vcompmgr}/bin/vcompmgr -c -f -D 5 -m 1 -M 3 -u 220 -b 0.22,1.0,0.36,1.0 &
 
         while true; do
           ${pkgs.xsetroot}/bin/xsetroot -name "$(date '+%Y-%m-%d %H:%M')"

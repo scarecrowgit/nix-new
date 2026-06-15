@@ -17,6 +17,7 @@
           pkgs = import nixpkgs { inherit system; };
         in
         {
+          vcompmgr = pkgs.callPackage ./packages/vcompmgr { };
           vxwm = pkgs.callPackage ./packages/vxwm { };
           default = pkgs.callPackage ./packages/vxwm { };
           generate-hardware-config = pkgs.writeShellApplication {
