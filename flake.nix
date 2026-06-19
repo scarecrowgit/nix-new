@@ -10,6 +10,20 @@
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = lib.genAttrs systems;
+      hostNames = lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
+      mkHost = name:
+        let
+          hostPath = ./hosts + "/${name}";
+          hostVars = import (hostPath + "/vars.nix");
+        in
+        nixpkgs.lib.nixosSystem {
+          system = hostVars.system;
+          specialArgs = {
+            inputs = { inherit self nixpkgs; };
+            inherit hostVars;
+          };
+          modules = [ hostPath ];
+        };
     in
     {
       packages = forAllSystems (system:
@@ -42,14 +56,12 @@
         default = self.apps.${system}.generate-hardware-config;
       });
 
-      nixosModules.vxwm = import ./modules/vxwm.nix;
-
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inputs = { inherit self nixpkgs; }; };
-        modules = [
-          ./hosts/nixos/configuration.nix
-        ];
+      nixosModules = {
+        base = import ./modules/base;
+        vxwm = import ./modules/desktop/vxwm.nix;
+        hyprland = import ./modules/desktop/hyprland.nix;
       };
+
+      nixosConfigurations = lib.genAttrs hostNames mkHost;
     };
 }

@@ -1,0 +1,3 @@
+{
+  desktop.hyprland.enable = true;
+}
