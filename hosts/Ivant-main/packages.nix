@@ -1,7 +1,7 @@
 { pkgs, inputs, ... }:
 
 let
-  flakePkgs = inputs.self.packages.${pkgs.system};
+  flakePkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
 in
 
 {

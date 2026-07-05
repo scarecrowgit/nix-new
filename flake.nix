@@ -39,7 +39,7 @@
           specialArgs = {
             inherit inputs hostVars;
           };
-          modules = [ hostPath { nixpkgs.hostPlatform = hostVars.system; } ];
+          modules = [ hostPath ];
         };
     in
     {
