@@ -1,8 +1,4 @@
-{ pkgs, lib, ... }:
-
-let
-  kimi-code = pkgs.callPackage ../../packages/kimi-code { };
-in
+{ pkgs, ... }:
 
 {
   environment.systemPackages = with pkgs; [
@@ -38,6 +34,5 @@ in
     rclone
     nodejs_22
     claude-code
-    kimi-code
   ];
 }
