@@ -84,7 +84,7 @@ static const int nmaster     = 1;
 static const int resizehints = 1;
 static const int lockfullscreen = 1;
 #if LOCK_MOVE_RESIZE_REFRESH_RATE
-static const int refreshrate = 144;
+static const int refreshrate = 180;
 #endif
 static const Layout layouts[] = {
 	{ "[]=",      tile },
