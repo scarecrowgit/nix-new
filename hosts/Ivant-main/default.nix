@@ -1,14 +1,18 @@
-{ hostVars, pkgs, lib, ... }:
+{ hostVars, inputs, pkgs, lib, ... }:
 
 {
   imports = [
+    inputs.home-manager.nixosModules.home-manager
     ../../modules/base
+    ../../modules/base/openvpn
     ../../modules/desktop/vxwm.nix
     ../../modules/desktop/picom.nix
     ../../modules/desktop/lemonbar.nix
     ../../modules/desktop/rofi.nix
     ../../modules/desktop/dunst.nix
     ../../modules/desktop/kitty.nix
+    ../../modules/desktop/zen-twilight
+    ../../modules/desktop/neovim
     ./hardware-configuration.nix
     ./packages.nix
     ./desktop.nix
@@ -21,6 +25,14 @@
     isNormalUser = true;
     extraGroups = [ "wheel" "video" "input" ];
     shell = pkgs.zsh;
+  };
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.${hostVars.userName} = {
+      home.stateVersion = hostVars.stateVersion;
+    };
   };
 
   system.stateVersion = hostVars.stateVersion;

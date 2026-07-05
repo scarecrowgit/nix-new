@@ -10,6 +10,7 @@
   xkbLayout = "us";
   xkbVariant = "";
   kbdLayouts = [ "us" "ru" ];
+  terminal = "kitty";
   tailscale = true;
   features = {
     zenTwilight = false;
