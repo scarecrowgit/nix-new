@@ -66,7 +66,7 @@ Even though this sounds complex, it is actually pretty lightweight, and is very 
 #define OCCUPIED_TAGS_DECORATION 0 // This provides the ability to use an alternative text for tags which contain at least one window aka occupied tags.
 
 /* External */
-#define EXTERNAL_BARS 1 // Support for external bars, essencial if you want to use external bars.
+#define EXTERNAL_BARS 0 // Support for external bars, essencial if you want to use external bars.
 #define EWMH_TAGS 1 // Support for EWMH tags, recommended if you want to use external bars with less pain
 
 

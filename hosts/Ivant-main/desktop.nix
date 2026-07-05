@@ -23,7 +23,6 @@
     extraSessionCommands = ''
       ${pkgs.feh}/bin/feh --bg-fill ${./assets/wallpaper/wallpaper_black.jpg}
       ${pkgs.dunst}/bin/dunst &
-      vxwm-bar &
     '';
   };
 }

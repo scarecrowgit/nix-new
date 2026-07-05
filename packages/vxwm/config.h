@@ -3,7 +3,7 @@
 
 static const unsigned int borderpx  = 3;
 static const unsigned int snap      = 0;
-static const int showbar            = 0;
+static const int showbar            = 1;
 static const int topbar             = 1;
 static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11" };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
@@ -76,7 +76,7 @@ static const char *const autostart[] = {
 
 static const Rule rules[] = {
 	{ "Gimp",     NULL,       NULL,       0,            1,           -1 },
-	{ "firefox",  NULL,       NULL,       1 << 8,       0,           -1 },
+	{ "firefox",  NULL,       NULL,       0,            0,           -1 },
 };
 
 static const float mfact     = 0.55;
@@ -126,10 +126,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_p,        spawn,                {.v = dmenucmd } },
 	/* Terminal */
 	{ MODKEY,                       XK_Return,   spawn,                {.v = termcmd } },
-	{ MODKEY,                       XK_t,        spawn,                {.v = termcmd } },
+	{ MODKEY,                       XK_t,        spawn,                {.v = browsercmd } },
 	{ MODKEY|ShiftMask,             XK_Return,   spawn,                {.v = termcmd } },
-	/* Browser */
-	{ MODKEY,                       XK_f,        spawn,                {.v = browsercmd } },
 	/* Kill client */
 	{ MODKEY,                       XK_q,        killclient,           {0} },
 	{ MODKEY|ShiftMask,             XK_c,        killclient,           {0} },
@@ -198,6 +196,7 @@ static const Key keys[] = {
 	{ MODKEY|ControlMask,           XK_h,        setmfact,             {.f = -0.05} },
 	{ MODKEY|ControlMask,           XK_l,        setmfact,             {.f = +0.05} },
 	/* Layout switching */
+	{ MODKEY,                       XK_f,        setlayout,            {.v = &layouts[1]} },
 	{ MODKEY|ControlMask,           XK_t,        setlayout,            {.v = &layouts[0]} },
 	{ MODKEY,                       XK_m,        setlayout,            {.v = &layouts[2]} },
 	{ MODKEY|ControlMask,           XK_space,    setlayout,            {0} },

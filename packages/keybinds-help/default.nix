@@ -20,9 +20,8 @@ writeShellApplication {
       --column="Action:" \
       "Super a / space / p"   "Application launcher (rofi)" \
       "Super Return"          "Launch terminal (kitty)" \
-      "Super t"               "Launch terminal (kitty)" \
+      "Super t"               "Launch browser (firefox)" \
       "Super Shift Return"    "Launch terminal (kitty)" \
-      "Super f"               "Launch browser (firefox)" \
       "Super / , Super ?"     "Show this keybind list" \
       "Super b"               "Toggle bar" \
       "" "" \
@@ -45,6 +44,7 @@ writeShellApplication {
       "Alt Return"            "Toggle fullscreen" \
       "Super Alt l"           "Lock screen" \
       "" "" \
+      "Super f"               "Floating layout" \
       "Super Ctrl t"          "Tiled layout" \
       "Super m"               "Monocle layout" \
       "Super Ctrl space"      "Cycle layout" \
