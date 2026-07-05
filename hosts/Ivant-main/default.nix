@@ -1,4 +1,4 @@
-{ hostVars, pkgs, ... }:
+{ hostVars, pkgs, lib, ... }:
 
 {
   imports = [
@@ -24,4 +24,15 @@
   };
 
   system.stateVersion = hostVars.stateVersion;
+
+  services.tailscale = lib.mkIf (hostVars.tailscale or false) {
+    enable = true;
+    extraUpFlags = [ "--ssh" ];
+    openFirewall = true;
+  };
+
+  networking.firewall = lib.mkIf (hostVars.tailscale or false) {
+    trustedInterfaces = [ "tailscale0" ];
+    allowedUDPPorts = [ 41641 ];
+  };
 }
