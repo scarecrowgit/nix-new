@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
+
+let
+  flakePkgs = inputs.self.packages.${pkgs.system};
+in
 
 {
   environment.systemPackages = with pkgs; [
@@ -11,12 +15,8 @@
     mattermost-desktop
     thunderbird
     ayugram-desktop
-    octo-browser
-    dolphin-anty
     morgen
-    notion-app-enhanced
     obs-studio
-    remmina
     pfetch
     gemini-cli
     lmstudio
@@ -34,5 +34,9 @@
     rclone
     nodejs_22
     claude-code
-  ];
+  ] ++ (with flakePkgs; [
+    octo-browser
+    dolphin-anty
+    adspower
+  ]);
 }

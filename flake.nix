@@ -28,12 +28,18 @@
     {
       packages = forAllSystems (system:
         let
-          pkgs = import nixpkgs { inherit system; };
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
+          };
         in
         {
           vcompmgr = pkgs.callPackage ./packages/vcompmgr { };
           vxwm = pkgs.callPackage ./packages/vxwm { };
           default = pkgs.callPackage ./packages/vxwm { };
+          octo-browser = pkgs.callPackage ./packages/octo-browser { };
+          dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
+          adspower = pkgs.callPackage ./packages/adspower { };
           generate-hardware-config = pkgs.writeShellApplication {
             name = "generate-hardware-config";
             runtimeInputs = [ pkgs.nixos-install-tools pkgs.coreutils ];
