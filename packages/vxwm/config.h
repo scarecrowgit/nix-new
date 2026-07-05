@@ -75,8 +75,9 @@ static const char *const autostart[] = {
 #endif
 
 static const Rule rules[] = {
-	{ "Gimp",     NULL,       NULL,       0,            1,           -1 },
-	{ "firefox",  NULL,       NULL,       0,            0,           -1 },
+	{ "Gimp",        NULL,    NULL,       0,            1,           -1 },
+	{ "firefox",     NULL,    NULL,       0,            0,           -1 },
+	{ "zen-twilight", NULL,   NULL,       0,            0,           -1 },
 };
 
 static const float mfact     = 0.55;
@@ -109,7 +110,7 @@ static const Layout layouts[] = {
 static char dmenumon[2] = "0";
 static const char *dmenucmd[]   = { "rofi", "-show", "drun", NULL };
 static const char *termcmd[]    = { "kitty", NULL };
-static const char *browsercmd[] = { "firefox", NULL };
+static const char *browsercmd[] = { "zen-twilight", NULL };
 static const char *lockcmd[]    = { "slock", NULL };
 static const char *keyhelpcmd[] = { "vxwm-keybinds", NULL };
 
