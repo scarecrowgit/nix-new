@@ -20,6 +20,7 @@
   ];
 
   networking.hostName = hostVars.hostName;
+  services.avahi.enable = false;
 
   users.users.${hostVars.userName} = {
     isNormalUser = true;
