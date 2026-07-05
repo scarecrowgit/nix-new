@@ -36,11 +36,10 @@
           hostVars = import (hostPath + "/vars.nix");
         in
         nixpkgs.lib.nixosSystem {
-          system = hostVars.system;
           specialArgs = {
             inherit inputs hostVars;
           };
-          modules = [ hostPath ];
+          modules = [ hostPath { nixpkgs.hostPlatform = hostVars.system; } ];
         };
     in
     {

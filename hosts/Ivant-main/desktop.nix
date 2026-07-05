@@ -8,8 +8,8 @@
 
   programs.slock.enable = true;
 
-  services.xserver.libinput.enable = true;
-  services.xserver.libinput.mouse.accelSpeed = "-0.05";
+  services.libinput.enable = true;
+  services.libinput.mouse.accelSpeed = "-0.05";
 
   desktop.vxwm = {
     enable = true;

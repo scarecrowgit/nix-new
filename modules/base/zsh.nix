@@ -52,8 +52,12 @@ in
             bindkey '^e' end-of-line
             bindkey '^[[1;5D' beginning-of-line
             bindkey '^[[1;5C' end-of-line
-            bindkey '^[[1;2D' backward-word
-            bindkey '^[[1;2C' forward-word
+            forward-3-chars() { zle forward-char; zle forward-char; zle forward-char }
+            backward-3-chars() { zle backward-char; zle backward-char; zle backward-char }
+            zle -N forward-3-chars
+            zle -N backward-3-chars
+            bindkey '^[[1;2D' backward-3-chars
+            bindkey '^[[1;2C' forward-3-chars
 
             unsetopt menu_complete
             unsetopt flowcontrol
@@ -90,6 +94,10 @@ in
             '
           '';
           envExtra = ''
+            export EDITOR="nvim"
+            export VISUAL="nvim"
+            export GNUPGHOME="$HOME/.private/gnupg"
+
             export XMONAD_CONFIG_DIR="''${XDG_CONFIG_HOME:-$HOME/.config}/xmonad"
             export XMONAD_DATA_DIR="''${XDG_DATA_HOME:-$HOME/.local/share}/xmonad"
             export XMONAD_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/xmonad"
@@ -104,6 +112,8 @@ in
             G = "| grep";
           };
           shellAliases = {
+            ".." = "cd ..";
+            "..." = "cd ../..";
             lf = ''
                 {
                   tmp="$(mktemp)"
@@ -125,10 +135,13 @@ in
             l = "${pkgs.eza}/bin/eza -lh  --icons=auto";
             ls = "${pkgs.eza}/bin/eza -1   --icons=auto";
             ll = "${pkgs.eza}/bin/eza -lha --icons=auto --sort=name --group-directories-first";
+            la = "${pkgs.eza}/bin/eza -la  --icons=auto";
             ld = "${pkgs.eza}/bin/eza -lhD --icons=auto";
             tree = "${pkgs.eza}/bin/eza --icons=auto --tree";
-            vc = "code --disable-gpu";
+            v = "nvim";
+            vim = "nvim";
             nv = "nvim";
+            vc = "code --disable-gpu";
             cp = "cp -iv";
             mv = "mv -iv";
             rm = "rm -vI";
@@ -136,6 +149,21 @@ in
             mkd = "mkdir -pv";
             grep = "grep --color=always";
 
+            wttr = "curl wttr.in/Batumi";
+
+            g   = "git";
+            gs  = "git status";
+            ga  = "git add";
+            gc  = "git commit";
+            gp  = "git push";
+            gl  = "git log";
+            gd  = "git diff";
+            gco = "git checkout";
+            gb  = "git branch";
+
+            rebuild = "sudo nixos-rebuild switch --flake ~/nix-new#Ivant-main";
+            update  = "nix flake update";
+            clean   = "sudo nix-collect-garbage -d";
             list-gens = "nixos-rebuild list-generations";
             update-input = "nix flake update $@";
           };
