@@ -1,7 +1,6 @@
 { lib
 , stdenv
 , fetchzip
-, perl
 , pkg-config
 , libdrm
 , libX11
@@ -18,13 +17,13 @@ stdenv.mkDerivation rec {
   version = "unstable-2026-06-15";
 
   src = fetchzip {
-    url = "https://codeberg.org/wh1tepearl/vcompmgr/archive/main.tar.gz";
-    hash = "sha256-4i7kEnSbTUy84Z6honAwvZir71qJW7faSWfKjPVxPQk=";
+    # Pinned to a commit; upstream 'main' is a moving target and its tarball
+    # hash drifts on every push. Bump rev + hash to update.
+    url = "https://codeberg.org/wh1tepearl/vcompmgr/archive/78565596f522c7bbaf98c2d9e1571d6a03d75eda.tar.gz";
+    hash = "sha256-DsXypIHGfUZMS2bjhrcdSM4z7vxhx/6XVTR1ute+Etc=";
   };
 
-  sourceRoot = "source/vcompmgr";
-
-  nativeBuildInputs = [ perl pkg-config ];
+  nativeBuildInputs = [ pkg-config ];
 
   buildInputs = [
     libdrm
@@ -37,14 +36,11 @@ stdenv.mkDerivation rec {
     xorgproto
   ];
 
+  # Upstream now paints override_redirect panels (e.g. the vxwm bar) un-zoomed
+  # on top of the zoom natively via zoom_paint_panels(), so the old
+  # win_is_vxwm_bar source patch is obsolete. We only drop in our config.h.
   postPatch = ''
     cp ${./config.h} config.h
-
-    perl -0pi -e 's@static void\nrun_fades\(Display \*dpy\)\n\{@static Bool\nwin_is_vxwm_bar(win *w)\n{\n\tif (!w || !w->a.override_redirect)\n\t\treturn False;\n\n\treturn (w->wm_name  && strcmp(w->wm_name,  "vxwm") == 0) ||\n\t       (w->wm_class && strcmp(w->wm_class, "vxwm") == 0);\n}\n\nstatic void\nrun_fades(Display *dpy)\n{@s' vcompmgr.c
-
-    perl -0pi -e 's@if \(w->windowType == winDesktopAtom\) continue;\n\t\tif \(w->zoom_excluded\)           continue;@if (w->windowType == winDesktopAtom) continue;\n\t\tif (win_is_vxwm_bar(w))         continue;\n\t\tif (w->zoom_excluded)           continue;@' vcompmgr.c
-
-    perl -0pi -e 's@if \(!w->zoom_excluded && !zoom_is_fullscreen\(w\)\) continue;@if (!win_is_vxwm_bar(w) && !w->zoom_excluded && !zoom_is_fullscreen(w))\n\t\t\tcontinue;@' vcompmgr.c
   '';
 
   makeFlags = [ "PREFIX=$(out)" ];

@@ -5,5 +5,6 @@
     firefox
     kitty
     opencode
+    (callPackage ../../packages/claude-code { })
   ];
 }
