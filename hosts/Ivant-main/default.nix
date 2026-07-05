@@ -20,7 +20,10 @@
   ];
 
   networking.hostName = hostVars.hostName;
-  services.avahi.enable = false;
+
+  systemd.services.resolvconf.serviceConfig = {
+    ExecStartPre = "-${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
+  };
 
   users.users.${hostVars.userName} = {
     isNormalUser = true;
