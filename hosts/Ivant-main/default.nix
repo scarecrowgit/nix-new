@@ -8,7 +8,7 @@
     ../../modules/desktop/lemonbar.nix
     ../../modules/desktop/rofi.nix
     ../../modules/desktop/dunst.nix
-    ../../modules/programs/kitty.nix
+    ../../modules/desktop/kitty.nix
     ./hardware-configuration.nix
     ./packages.nix
     ./desktop.nix

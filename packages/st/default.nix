@@ -15,7 +15,7 @@ stdenv.mkDerivation {
   pname = "st";
   version = "0.9.2-dots";
 
-  src = ../../dotfiles/st;
+  src = ./source;
 
   nativeBuildInputs = [ pkg-config ncurses ];
   buildInputs = [ libX11 libXft freetype fontconfig ];
