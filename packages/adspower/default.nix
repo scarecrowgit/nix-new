@@ -1,4 +1,14 @@
-{ lib, stdenv, fetchurl, dpkg, copyDesktopItems, makeDesktopItem }:
+{ lib, stdenv, fetchurl, dpkg, copyDesktopItems, makeDesktopItem, autoPatchelfHook
+, alsa-lib, at-spi2-atk, at-spi2-core, atk, cairo, cups, dbus, expat
+, fontconfig, freetype, gdk-pixbuf, glib, gtk3, harfbuzz, libdrm, libglvnd
+, libnotify, libpulseaudio, libxcb, libX11, libXcomposite, libXcursor
+, libXdamage, libXext, libXfixes, libXi, libXrandr, libXrender
+, libXScrnSaver, libXtst, libxkbcommon, mesa, nss, nspr, pango
+, pipewire, libva, systemd, zlib, xdg-utils
+, util-linux, libkrb5, curl, icu, libpng, libjpeg_turbo, openssl
+, sqlite, bzip2, snappy, libvpx, brotli, zstd, wayland, libxshmfence
+, libappindicator-gtk3, libthai, pciutils, vips
+}:
 
 let
   pname = "adspower";
@@ -20,7 +30,19 @@ stdenv.mkDerivation {
 
   src = src;
 
-  nativeBuildInputs = [ dpkg copyDesktopItems ];
+  nativeBuildInputs = [ dpkg copyDesktopItems autoPatchelfHook ];
+
+  buildInputs = [
+    alsa-lib at-spi2-atk at-spi2-core atk cairo cups dbus expat
+    fontconfig freetype gdk-pixbuf glib gtk3 harfbuzz libdrm libglvnd
+    libnotify libpulseaudio libxcb libX11 libXcomposite libXcursor
+    libXdamage libXext libXfixes libXi libXrandr libXrender
+    libXScrnSaver libXtst libxkbcommon mesa nss nspr pango
+    pipewire libva systemd zlib stdenv.cc.cc
+    util-linux libkrb5 curl icu libpng libjpeg_turbo openssl
+    sqlite bzip2 snappy libvpx brotli zstd wayland libxshmfence
+    libappindicator-gtk3 libthai pciutils vips
+  ];
 
   dontConfigure = true;
   dontBuild = true;
@@ -30,17 +52,32 @@ stdenv.mkDerivation {
   '';
 
   installPhase = ''
-    mkdir -p $out/bin $out/opt
+    mkdir -p $out/bin $out/opt $out/share
     cp -r opt/AdsPower\ Global $out/opt/
 
-    cat > $out/bin/adspower << WRAPPER
-#! /usr/bin/env bash
-exec "$out/opt/AdsPower Global/adspower_global" "\$@"
-WRAPPER
-    chmod +x $out/bin/adspower
-  '';
+    # Remove platform-specific .node files for other OSes/ABIs
+    find $out/opt \( -name "*.node" -o -name "*.so" \) \( \
+      -path "*openbsd*" -o \
+      -path "*freebsd*" -o \
+      -path "*musl*" -o \
+      -path "*linux_ia32*" -o \
+      -path "*linux_arm*" -o \
+      -path "*linux_riscv*" \
+    \) -delete
+    # Remove empty directories left behind
+    find $out/opt -type d -empty -delete 2>/dev/null || true
 
-  desktopItems = [ desktopItem ];
+    # Create vips compatibility symlink
+    ln -sf ${lib.getLib vips}/lib/libvips-cpp.so "$out/opt/AdsPower Global/libvips-cpp.so.8.16.1"
+
+    cat > $out/bin/adspower << WRAPPER
+  #! ${stdenv.shell}
+  exec "$out/opt/AdsPower Global/adspower_global" "\$@"
+  WRAPPER
+    chmod +x $out/bin/adspower
+
+    install -Dm644 -t $out/share/applications ${desktopItem}/share/applications/*
+  '';
 
   meta = {
     description = "Anti-detect browser for multi-accounting";

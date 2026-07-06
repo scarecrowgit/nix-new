@@ -16,7 +16,7 @@ in
           syntaxHighlighting.enable = false;
           enableCompletion = false;
           history.size = 100000;
-          history.path = "\${XDG_DATA_HOME}/zsh/history";
+          history.path = "${config.xdg.dataHome}/zsh/history";
           dotDir = "${config.xdg.configHome}/zsh";
           plugins = [
             {
@@ -31,7 +31,7 @@ in
 
             zsh-defer -c 'autoload -Uz compinit && compinit -C'
             zsh-defer -c 'source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
-            zsh-defer -c 'source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh'
+            zsh-defer -c 'source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh; ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6c7086"'
             zsh-defer -c 'source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh'
             zsh-defer -c 'source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh; bindkey "^[[A" history-substring-search-up; bindkey "^[[B" history-substring-search-down'
             zsh-defer -c 'eval "$(direnv hook zsh)"' 2>/dev/null
@@ -75,13 +75,50 @@ in
             setopt inc_append_history
             setopt share_history
 
+            # ---- Catppuccin Mocha syntax highlight styles ----
+            typeset -A ZSH_HIGHLIGHT_STYLES
+            ZSH_HIGHLIGHT_STYLES[comment]='fg=#6c7086,italic'
+            ZSH_HIGHLIGHT_STYLES[alias]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[suffix-alias]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[global-alias]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[function]='fg=#89b4fa'
+            ZSH_HIGHLIGHT_STYLES[command]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[precommand]='fg=#a6e3a1,italic'
+            ZSH_HIGHLIGHT_STYLES[autodirectory]='fg=#fab387,italic'
+            ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#fab387'
+            ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#fab387'
+            ZSH_HIGHLIGHT_STYLES[back-quoted-argument]='fg=#cba6f7'
+            ZSH_HIGHLIGHT_STYLES[builtin]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#cba6f7'
+            ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#cba6f7'
+            ZSH_HIGHLIGHT_STYLES[command-substitution-delimiter]='fg=#cdd6f4'
+            ZSH_HIGHLIGHT_STYLES[back-quoted-argument-delimiter]='fg=#cba6f7'
+            ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]='fg=#fab387'
+            ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=#cdd6f4'
+            ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#cdd6f4'
+            ZSH_HIGHLIGHT_STYLES[assign]='fg=#cdd6f4'
+            ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#f38ba8'
+            ZSH_HIGHLIGHT_STYLES[path]='fg=#cdd6f4,underline'
+            ZSH_HIGHLIGHT_STYLES[path_pathseparator]='fg=#cba6f7,underline'
+            ZSH_HIGHLIGHT_STYLES[globbing]='fg=#f9e2af'
+            ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=#cba6f7'
+            ZSH_HIGHLIGHT_STYLES[back-quoted-argument-unclosed]='fg=#f38ba8'
+            ZSH_HIGHLIGHT_STYLES[single-quoted-argument-unclosed]='fg=#f38ba8'
+            ZSH_HIGHLIGHT_STYLES[double-quoted-argument-unclosed]='fg=#f38ba8'
+            ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument-unclosed]='fg=#f38ba8'
+            ZSH_HIGHLIGHT_STYLES[redirection]='fg=#fab387'
+            ZSH_HIGHLIGHT_STYLES[arg0]='fg=#a6e3a1'
+            ZSH_HIGHLIGHT_STYLES[default]='fg=#cdd6f4'
+
             zsh-defer -c '
               zstyle ":completion:*" menu select
               zstyle ":completion:*" list-colors "''${(s.:.)LS_COLORS}"
               zstyle ":completion:*" verbose yes
-              zstyle ":completion:*:descriptions" format "%F{yellow}-- %d --%f"
-              zstyle ":completion:*:messages" format "%F{purple}-- %d --%f"
-              zstyle ":completion:*:warnings" format "%F{red}-- no matches found --%f"
+              zstyle ":completion:*:descriptions" format "%F{#cba6f7}-- %d --%f"
+              zstyle ":completion:*:messages" format "%F{#89b4fa}-- %d --%f"
+              zstyle ":completion:*:warnings" format "%F{#f38ba8}-- no matches found --%f"
               zstyle ":completion:*" group-name ""
               zstyle ":completion:*:*:-command-:*:*" group-order aliases builtins functions commands
               zstyle ":completion:*" matcher-list "m:{a-zA-Z}={A-Za-z}" "r:|[._-]=* r:|=*" "l:|=* r:|=*"
@@ -103,9 +140,9 @@ in
             export XMONAD_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/xmonad"
 
             export FZF_DEFAULT_OPTS=" \
-            --color=bg+:#3e4451,bg:#121212,spinner:#56b6c2,hl:#e06c75 \
-            --color=fg:#abb2bf,header:#e06c75,info:#c678dd,pointer:#61afef \
-            --color=marker:#98c379,fg+#abb2bf,prompt:#c678dd,hl#:#e06c75"
+            --color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8 \
+            --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+            --color=marker:#a6e3a1,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"
           '';
           shellGlobalAliases = {
             UUID = "$(uuidgen | tr -d \\n)";

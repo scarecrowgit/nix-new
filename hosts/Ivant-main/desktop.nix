@@ -1,10 +1,29 @@
 { hostVars, pkgs, ... }:
 
+let
+  wallpaper = pkgs.runCommand "catppuccin-mocha-wallpaper.png" {
+    nativeBuildInputs = [ pkgs.imagemagick ];
+  } ''
+    convert -size 3840x2160 xc:'#1e1e2e' "$out"
+  '';
+in
+
 {
   environment.variables = {
     XCURSOR_THEME = "Bibata-Modern-Ice";
     XCURSOR_SIZE = "24";
+    GTK_THEME = "Adwaita:dark";
   };
+
+  home-manager.sharedModules = [
+    (_: {
+      gtk = {
+        enable = true;
+        gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
+        gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+      };
+    })
+  ];
 
   programs.slock.enable = true;
 
@@ -24,8 +43,9 @@
     xkb.layout = hostVars.xkbLayout;
     xkb.variant = hostVars.xkbVariant;
     extraSessionCommands = ''
-      ${pkgs.feh}/bin/feh --bg-fill ${./assets/wallpaper/wallpaper_black.jpg}
+      ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
       ${pkgs.dunst}/bin/dunst &
+      ${pkgs.blueman}/bin/blueman-applet &
     '';
   };
 }

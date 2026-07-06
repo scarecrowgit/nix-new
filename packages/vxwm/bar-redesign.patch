@@ -1,0 +1,241 @@
+--- a/vxwm.c
++++ b/vxwm.c
+@@ -32,6 +32,8 @@
+ #include <X11/extensions/Xinerama.h>
+ #endif /* XINERAMA */
+ #include <X11/Xft/Xft.h>
++#include <time.h>
++#include <X11/extensions/shape.h>
+ 
+ #include "modules.h"
+ #include "drw.h"
+@@ -105,7 +107,9 @@
+ #endif
+ enum { WMProtocols, WMDelete, WMState, WMTakeFocus, WMLast }; /* default atoms */
+ enum { ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle,
+-       ClkClientWin, ClkRootWin, ClkLast }; /* clicks */
++       ClkClientWin, ClkRootWin,
++       ClkBtnPower, ClkBtnBluetooth, ClkBtnSound, ClkBtnVolume, ClkBtnNetwork,
++       ClkLast }; /* clicks */
+ 
+ typedef union {
+ 	int i;
+@@ -288,6 +292,7 @@
+ static void unmanage(Client *c, int destroyed);
+ static void unmapnotify(XEvent *e);
+ static void updatebarpos(Monitor *m);
++static void setroundedcorners(Window win, unsigned int w, unsigned int h, int r);
+ static void updatebars(void);
+ static void updateclientlist(void);
+ static int updategeom(void);
+@@ -320,6 +325,9 @@
+ static int bvp;              /* bottom vertical padding for bar */
+ static int lsp;              /* left side padding for bar */
+ static int rsp;              /* right side padding for bar */
++static int barbtn_x[5], barbtn_w[5];
++static char barvolstr[16] = "?%";
++static time_t barvol_ts = 0;
+ #endif
+ 
+ static int (*xerrorxlib)(Display *, XErrorEvent *);
+@@ -351,6 +359,9 @@
+ 
+ /* configuration, allows nested code to access above variables */
+ #include "config.h"
++#ifndef BAR_CORNER_RADIUS
++#define BAR_CORNER_RADIUS 0
++#endif
+ #include "modules/vxwm_includes.c"
+ 
+ /* compile-time check if all tags fit into an unsigned int bit array. */
+@@ -548,10 +559,17 @@
+ 			arg.ui = 1 << i;
+ 		} else if (ev->x < x + TEXTW(selmon->ltsymbol))
+ 			click = ClkLtSymbol;
+-		else if (ev->x > selmon->ww - (int)TEXTW(stext) + lrpad - 2)
+-			click = ClkStatusText;
+-		else
+-			click = ClkWinTitle;
++		else {
++			int b;
++			for (b = 0; b < 5; b++) {
++				if (ev->x >= barbtn_x[b] && ev->x < barbtn_x[b] + barbtn_w[b]) {
++					click = ClkBtnPower + b;
++					break;
++				}
++			}
++			if (b == 5)
++				click = ClkWinTitle;
++		}
+ 	} else if ((c = wintoclient(ev->window))) {
+ 		focus(c);
+ 		restack(selmon);
+@@ -689,6 +707,11 @@
+ #else
+         XMoveResizeWindow(dpy, m->barwin, m->wx + lsp, m->by + (m->topbar ? tvp : bvp), m->ww - lsp - rsp, bh);
+ #endif
++#if BAR_PADDING
++				setroundedcorners(m->barwin, m->ww - lsp - rsp, bh, BAR_CORNER_RADIUS);
++#else
++				setroundedcorners(m->barwin, m->ww, bh, BAR_CORNER_RADIUS);
++#endif
+ 			}
+ 			focus(NULL);
+ 			arrange(NULL);
+@@ -830,28 +853,17 @@
+ void
+ drawbar(Monitor *m)
+ {
+-	int x, w, tw = 0;
++	int x, w;
+ 	int boxs = drw->fonts->h / 9;
+ 	int boxw = drw->fonts->h / 6 + 2;
+ 	unsigned int i, occ = 0, urg = 0;
+ #if OCCUPIED_TAGS_DECORATION
+   const char *tagtext;	
+ #endif
+-  Client *c;
++	Client *c;
+ 	if (!m->showbar)
+ 		return;
+ 
+-	/* draw status first so it can be overdrawn by tags later */
+-	if (m == selmon) { /* status is only drawn on selected monitor */
+-		drw_setscheme(drw, scheme[SchemeNorm]);
+-		tw = TEXTW(stext) - lrpad + 2; /* 2px right padding */
+-#if !BAR_PADDING
+-		drw_text(drw, m->ww - tw, 0, tw, bh, 0, stext, 0);
+-#else
+-    drw_text(drw, m->ww - tw - lsp - rsp, 0, tw, bh, 0, stext, 0);
+-#endif
+-	}
+-
+ 	for (c = m->clients; c; c = c->next) {
+ 		occ |= c->tags;
+ 		if (c->isurgent)
+@@ -894,7 +906,7 @@
+   if (selmon->lt[selmon->sellt]->arrange == NULL) {
+     int tagidx = getcurrenttag(m);
+     char coords[64];
+-    snprintf(coords, sizeof(coords), COORDINATES_STYLE, 
++    snprintf(coords, sizeof(coords), COORDINATES_STYLE,
+       m->canvas[tagidx].cx / COORDINATES_DIVISOR,
+       m->canvas[tagidx].cy / COORDINATES_DIVISOR);
+     w = TEXTW(coords);
+@@ -905,28 +917,55 @@
+ 
+ #endif
+ 
+-	if ((w = m->ww - tw - x) > bh) {
+-		if (m->sel) {
+-#if !ALT_CENTER_OF_BAR_COLOR
+-			drw_setscheme(drw, scheme[m == selmon ? SchemeSel : SchemeNorm]);
+-#else
+-      drw_setscheme(drw, scheme[m == selmon ? SchemeNorm : SchemeNorm]);
+-#endif
+-#if !BAR_PADDING
+-			drw_text(drw, x, 0, w, bh, lrpad / 2, m->sel->name, 0);
+-#else
+-      drw_text(drw, x, 0, w - lsp - rsp, bh, lrpad / 2, m->sel->name, 0);
+-#endif
+-			if (m->sel->isfloating)
+-				drw_rect(drw, x + boxs, boxs, boxw, boxw, m->sel->isfixed, 0);
+-		} else {
++	if (m == selmon) {
++		{
++			time_t _now = time(NULL);
++			if (_now - barvol_ts >= 2) {
++				FILE *_f = popen("wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null", "r");
++				if (_f) {
++					float _v = 0;
++					if (fscanf(_f, "Volume: %f", &_v) == 1)
++						snprintf(barvolstr, sizeof(barvolstr), "%d%%", (int)(_v * 100 + 0.5f));
++					pclose(_f);
++					barvol_ts = _now;
++				}
++			}
++		}
++		char vollabel[24];
++		snprintf(vollabel, sizeof(vollabel), BTN_VOLUME " %s", barvolstr);
++		const char *btnlabels[5] = { BTN_POWER, BTN_BLUETOOTH, BTN_SOUND, vollabel, BTN_NETWORK };
++		int rx, b, cx, cw, space;
++		char clockstr[32];
++		time_t now;
++		struct tm *tm_info;
++		rx = m->ww - lsp - rsp;
++		for (b = 4; b >= 0; b--) {
++			barbtn_w[b] = TEXTW(btnlabels[b]);
++			rx -= barbtn_w[b];
++			barbtn_x[b] = rx;
++		}
++		drw_setscheme(drw, scheme[SchemeNorm]);
++		for (b = 0; b < 5; b++)
++			drw_text(drw, barbtn_x[b], 0, barbtn_w[b], bh, lrpad / 2, btnlabels[b], 0);
++		now = time(NULL);
++		tm_info = localtime(&now);
++		strftime(clockstr, sizeof(clockstr), "%a %d %b  %H:%M", tm_info);
++		cw = TEXTW(clockstr);
++		space = barbtn_x[0] - x;
++		if (space > 0) {
++			if (cw > space) cw = space;
++			cx = x + (space - cw) / 2;
+ 			drw_setscheme(drw, scheme[SchemeNorm]);
+-#if !BAR_PADDING
+-			drw_rect(drw, x, 0, w, bh, 1, 1);
+-#else
+-      drw_rect(drw, x, 0, w - lsp - rsp, bh, 1, 1);
+-#endif
++			if (cx > x) drw_rect(drw, x, 0, cx - x, bh, 1, 1);
++			drw_text(drw, cx, 0, cw, bh, lrpad / 2, clockstr, 0);
++			if (cx + cw < barbtn_x[0])
++				drw_rect(drw, cx + cw, 0, barbtn_x[0] - (cx + cw), bh, 1, 1);
++		} else {
++			drw_rect(drw, x, 0, (m->ww - lsp - rsp) - x, bh, 1, 1);
+ 		}
++	} else {
++		drw_setscheme(drw, scheme[SchemeNorm]);
++		drw_rect(drw, x, 0, (m->ww - lsp - rsp) - x, bh, 1, 1);
+ 	}
+ 	drw_map(drw, m->barwin, 0, 0, m->ww, bh);
+ }
+@@ -2369,6 +2408,28 @@
+ #endif
+ }
+ 
++static void
++setroundedcorners(Window win, unsigned int w, unsigned int h, int r)
++{
++	Pixmap mask;
++	GC gc;
++	if (r <= 0) return;
++	mask = XCreatePixmap(dpy, win, w, h, 1);
++	gc = XCreateGC(dpy, mask, 0, NULL);
++	XSetForeground(dpy, gc, 0);
++	XFillRectangle(dpy, mask, gc, 0, 0, w, h);
++	XSetForeground(dpy, gc, 1);
++	XFillRectangle(dpy, mask, gc, r, 0, w - 2*r, h);
++	XFillRectangle(dpy, mask, gc, 0, r, w, h - 2*r);
++	XFillArc(dpy, mask, gc, 0, 0, 2*r, 2*r, 90*64, 90*64);
++	XFillArc(dpy, mask, gc, w - 2*r, 0, 2*r, 2*r, 0, 90*64);
++	XFillArc(dpy, mask, gc, 0, h - 2*r, 2*r, 2*r, 180*64, 90*64);
++	XFillArc(dpy, mask, gc, w - 2*r, h - 2*r, 2*r, 2*r, 270*64, 90*64);
++	XShapeCombineMask(dpy, win, ShapeBounding, 0, 0, mask, ShapeSet);
++	XFreePixmap(dpy, mask);
++	XFreeGC(dpy, gc);
++}
++
+ void
+ updatebars(void)
+ {
+@@ -2391,6 +2452,11 @@
+ 				CWOverrideRedirect|CWBackPixmap|CWEventMask, &wa);
+ 		XDefineCursor(dpy, m->barwin, cursor[CurNormal]->cursor);
+ 		XMapRaised(dpy, m->barwin);
++#if BAR_PADDING
++		setroundedcorners(m->barwin, m->ww - lsp - rsp, bh, BAR_CORNER_RADIUS);
++#else
++		setroundedcorners(m->barwin, m->ww, bh, BAR_CORNER_RADIUS);
++#endif
+ 		XSetClassHint(dpy, m->barwin, &ch);
+ 	}
+ }

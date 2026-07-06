@@ -1,4 +1,14 @@
-{ lib, stdenv, fetchurl, gnutar, copyDesktopItems, makeDesktopItem }:
+{ lib, stdenv, fetchurl, gnutar, copyDesktopItems, makeDesktopItem, autoPatchelfHook
+, alsa-lib, at-spi2-atk, at-spi2-core, atk, cairo, cups, dbus, expat
+, fontconfig, freetype, gdk-pixbuf, glib, gtk3, harfbuzz, libdrm, libglvnd
+, libnotify, libpulseaudio, libxcb, libX11, libXcomposite, libXcursor
+, libXdamage, libXext, libXfixes, libXi, libXrandr, libXrender
+, libXScrnSaver, libXtst, libxkbcommon, mesa, nss, nspr, pango
+, pipewire, libva, systemd, zlib
+, util-linux, libkrb5, curl, icu, libpng, libjpeg_turbo, openssl
+, sqlite, bzip2, snappy, libvpx, brotli, zstd, wayland, libxshmfence
+, libappindicator-gtk3, libthai, pciutils
+}:
 
 let
   pname = "octo-browser";
@@ -20,7 +30,19 @@ stdenv.mkDerivation {
 
   src = src;
 
-  nativeBuildInputs = [ gnutar copyDesktopItems ];
+  nativeBuildInputs = [ gnutar copyDesktopItems autoPatchelfHook ];
+
+  buildInputs = [
+    alsa-lib at-spi2-atk at-spi2-core atk cairo cups dbus expat
+    fontconfig freetype gdk-pixbuf glib gtk3 harfbuzz libdrm libglvnd
+    libnotify libpulseaudio libxcb libX11 libXcomposite libXcursor
+    libXdamage libXext libXfixes libXi libXrandr libXrender
+    libXScrnSaver libXtst libxkbcommon mesa nss nspr pango
+    pipewire libva systemd zlib stdenv.cc.cc
+    util-linux libkrb5 curl icu libpng libjpeg_turbo openssl
+    sqlite bzip2 snappy libvpx brotli zstd wayland libxshmfence
+    libappindicator-gtk3 libthai pciutils
+  ];
 
   sourceRoot = ".";
 
@@ -28,17 +50,17 @@ stdenv.mkDerivation {
   dontBuild = true;
 
   installPhase = ''
-    mkdir -p $out/bin $out/libexec/octo-browser
+    mkdir -p $out/bin $out/libexec
     install -Dm755 OctoBrowser.AppImage $out/libexec/octo-browser/octo-browser
 
     cat > $out/bin/octo-browser << WRAPPER
-#! /usr/bin/env bash
-exec "$out/libexec/octo-browser/octo-browser" "\$@"
-WRAPPER
+  #! ${stdenv.shell}
+  exec "$out/libexec/octo-browser/octo-browser" "\$@"
+  WRAPPER
     chmod +x $out/bin/octo-browser
-  '';
 
-  desktopItems = [ desktopItem ];
+    install -Dm644 -t $out/share/applications ${desktopItem}/share/applications/*
+  '';
 
   meta = {
     description = "Anti-detect browser for multi-accounting";

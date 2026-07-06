@@ -1,3 +1,5 @@
+{ pkgs, ... }:
+
 {
   imports = [
     ./locale.nix
@@ -6,5 +8,13 @@
     ./zsh.nix
     ./starship.nix
     ./fonts.nix
+  ];
+
+  # Provide compatibility for running pre-built Linux binaries
+  programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [
+    stdenv.cc.cc
+    zlib
+    fuse3
   ];
 }

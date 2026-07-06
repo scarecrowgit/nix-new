@@ -7,6 +7,8 @@ in
 {
   environment.systemPackages = with pkgs; [
     firefox
+    fastfetch
+    microfetch
     kitty
     opencode
     obsidian
@@ -34,6 +36,8 @@ in
     rclone
     nodejs_22
     claude-code
+    blueman
+    pavucontrol
   ] ++ (with flakePkgs; [
     octo-browser
     dolphin-anty

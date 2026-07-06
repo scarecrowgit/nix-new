@@ -13,6 +13,7 @@
     ../../modules/desktop/kitty.nix
     ../../modules/desktop/zen-twilight
     ../../modules/desktop/neovim
+    ../../modules/desktop/yazi.nix
     ./hardware-configuration.nix
     ./packages.nix
     ./desktop.nix
@@ -25,9 +26,12 @@
     ExecStartPre = "-${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
   };
 
+  hardware.bluetooth.enable = true;
+  programs.dconf.enable = true;
+
   users.users.${hostVars.userName} = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "video" "input" ];
+    extraGroups = [ "wheel" "video" "input" "bluetooth" ];
     shell = pkgs.zsh;
   };
 

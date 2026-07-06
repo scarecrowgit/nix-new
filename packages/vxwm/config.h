@@ -9,12 +9,12 @@ static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11" };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
 #define COORDINATES_STYLE "[x%d y%d]"
 
-static MAYBE_CONST char normbgcolor[]           = "#0d0b14";
-static MAYBE_CONST char normbordercolor[]       = "#3a2f5a";
-static MAYBE_CONST char normfgcolor[]           = "#b8abd8";
-static MAYBE_CONST char selfgcolor[]            = "#0d0b14";
-static MAYBE_CONST char selbordercolor[]        = "#bd00ff";
-static MAYBE_CONST char selbgcolor[]            = "#bd00ff";
+static MAYBE_CONST char normbgcolor[]           = "#1e1e2e";
+static MAYBE_CONST char normbordercolor[]       = "#7c7f93";
+static MAYBE_CONST char normfgcolor[]           = "#e6e9ef";
+static MAYBE_CONST char selfgcolor[]            = "#eff1f5";
+static MAYBE_CONST char selbordercolor[]        = "#8839ef";
+static MAYBE_CONST char selbgcolor[]            = "#8839ef";
 static MAYBE_CONST char *colors[][3] = {
        [SchemeNorm] = { normfgcolor, normbgcolor, normbordercolor },
        [SchemeSel]  = { selfgcolor,  selbgcolor,  selbordercolor  },
@@ -37,6 +37,15 @@ static const int bottom_vertpad = 0;
 static const int left_sidepad = 8;
 static const int right_sidepad = 8;
 #endif
+
+#define BAR_CORNER_RADIUS 8
+
+/* Nerd Font icons for bar buttons */
+#define BTN_POWER     "\xef\x80\x91"  /* fa-power-off    U+F011 */
+#define BTN_BLUETOOTH "\xef\x8a\x94"  /* fa-bluetooth    U+F294 */
+#define BTN_SOUND     "\xef\x80\xa5"  /* fa-headphones   U+F025 */
+#define BTN_VOLUME    "\xef\x80\xa8"  /* fa-volume-up    U+F028 */
+#define BTN_NETWORK   "\xef\x87\xab"  /* fa-wifi         U+F1EB */
 
 #define BAR_ALWAYS_ON_TOP 1
 
@@ -108,11 +117,29 @@ static const Layout layouts[] = {
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 static char dmenumon[2] = "0";
-static const char *dmenucmd[]   = { "rofi", "-show", "drun", NULL };
+static const char *dmenucmd[]   = { "rofi", "-show", "run", NULL };
 static const char *termcmd[]    = { "kitty", NULL };
 static const char *browsercmd[] = { "zen-twilight", NULL };
 static const char *lockcmd[]    = { "slock", NULL };
 static const char *keyhelpcmd[] = { "vxwm-keybinds", NULL };
+static const char *powercmd[]    = { "/bin/sh", "-c",
+    "sel=$(printf 'Lock\\nSuspend\\nReboot\\nShutdown' | rofi -dmenu -p ' Power');"
+    "case \"$sel\" in"
+    " Shutdown) systemctl poweroff;;"
+    " Reboot) systemctl reboot;;"
+    " Suspend) systemctl suspend;;"
+    " Lock) slock;;"
+    "esac",
+    NULL };
+static const char *btcmd[]       = { "blueman-manager", NULL };
+static const char *soundcmd[]    = { "pavucontrol", NULL };
+static const char *volcmd_up[]   = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
+static const char *volcmd_down[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
+static const char *networkcmd[]  = { "/bin/sh", "-c",
+    "kitty --title Network -e sh -c '"
+    "ip -c addr show; echo; tailscale status 2>/dev/null; "
+    "read -p \"Press Enter to close\"'",
+    NULL };
 
 #if ZOOM
 static const char *zoomin[]   = { "vcompmgr", "-Z", "+0.15", NULL };
@@ -270,6 +297,13 @@ static const Button buttons[] = {
 	{ ClkLtSymbol,          0,                 Button3,     setlayout,      {.v = &layouts[2]} },
 	{ ClkWinTitle,          0,                 Button2,     swapmaster,     {0} },
 	{ ClkStatusText,        0,                 Button2,     spawn,          {.v = termcmd } },
+	{ ClkBtnPower,          0,                 Button1,     spawn,          {.v = powercmd } },
+	{ ClkBtnBluetooth,      0,                 Button1,     spawn,          {.v = btcmd } },
+	{ ClkBtnSound,          0,                 Button1,     spawn,          {.v = soundcmd } },
+	{ ClkBtnVolume,         0,                 Button1,     spawn,          {.v = soundcmd } },
+	{ ClkBtnVolume,         0,                 SCROLL_UP,   spawn,          {.v = volcmd_up } },
+	{ ClkBtnVolume,         0,                 SCROLL_DOWN, spawn,          {.v = volcmd_down } },
+	{ ClkBtnNetwork,        0,                 Button1,     spawn,          {.v = networkcmd } },
 	{ ClkClientWin,         MODKEY,            Button1,     movemouse,      {0} },
 	{ ClkClientWin,         MODKEY,            Button2,     togglefloating, {0} },
 	{ ClkClientWin,         MODKEY,            Button3,     resizemouse,    {0} },

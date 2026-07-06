@@ -5,6 +5,7 @@
 , fontconfig
 , freetype
 , libX11
+, libXext
 , libXft
 , libXinerama
 }:
@@ -22,6 +23,7 @@ stdenv.mkDerivation rec {
 
   patches = [
     ./floating-size.patch
+    ./bar-redesign.patch
   ];
 
   buildInputs = [
@@ -29,6 +31,7 @@ stdenv.mkDerivation rec {
     fontconfig
     freetype
     libX11
+    libXext
     libXft
     libXinerama
   ];
@@ -41,7 +44,8 @@ stdenv.mkDerivation rec {
       --replace-fail 'PREFIX = /usr/local' 'PREFIX = ${placeholder "out"}' \
       --replace-fail 'X11INC = /usr/X11R6/include' 'X11INC = ${libX11.dev}/include' \
       --replace-fail 'X11LIB = /usr/X11R6/lib' 'X11LIB = ${libX11.out}/lib' \
-      --replace-fail 'FREETYPEINC = /usr/include/freetype2' 'FREETYPEINC = ${freetype.dev}/include/freetype2'
+      --replace-fail 'FREETYPEINC = /usr/include/freetype2' 'FREETYPEINC = ${freetype.dev}/include/freetype2' \
+      --replace-fail 'LIBS = -L''${X11LIB} -lX11 ''${XINERAMALIBS}' 'LIBS = -L''${X11LIB} -lX11 -lXext ''${XINERAMALIBS}'
 
     substituteInPlace rvx \
       --replace-fail '#!/bin/bash' '#!${stdenv.shell}'
