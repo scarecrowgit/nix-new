@@ -1,7 +1,7 @@
 #pragma once
 #include <X11/XF86keysym.h>
 
-static const unsigned int borderpx  = 3;
+static const unsigned int borderpx  = 0;
 static const unsigned int snap      = 0;
 static const int showbar            = 1;
 static const int topbar             = 1;
@@ -9,12 +9,12 @@ static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11" };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
 #define COORDINATES_STYLE "[x%d y%d]"
 
-static MAYBE_CONST char normbgcolor[]           = "#1e1e2e";
-static MAYBE_CONST char normbordercolor[]       = "#7c7f93";
-static MAYBE_CONST char normfgcolor[]           = "#e6e9ef";
-static MAYBE_CONST char selfgcolor[]            = "#eff1f5";
-static MAYBE_CONST char selbordercolor[]        = "#8839ef";
-static MAYBE_CONST char selbgcolor[]            = "#8839ef";
+static MAYBE_CONST char normbgcolor[]           = "#19120e";
+static MAYBE_CONST char normbordercolor[]       = "#444444";
+static MAYBE_CONST char normfgcolor[]           = "#c5c3c2";
+static MAYBE_CONST char selfgcolor[]            = "#19120e";
+static MAYBE_CONST char selbordercolor[]        = "#c9b890";
+static MAYBE_CONST char selbgcolor[]            = "#c9b890";
 static MAYBE_CONST char *colors[][3] = {
        [SchemeNorm] = { normfgcolor, normbgcolor, normbordercolor },
        [SchemeSel]  = { selfgcolor,  selbgcolor,  selbordercolor  },

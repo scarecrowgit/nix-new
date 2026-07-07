@@ -1,10 +1,10 @@
 { hostVars, pkgs, ... }:
 
 let
-  wallpaper = pkgs.runCommand "catppuccin-mocha-wallpaper.png" {
+  wallpaper = pkgs.runCommand "monochrome-wallpaper.png" {
     nativeBuildInputs = [ pkgs.imagemagick ];
   } ''
-    convert -size 3840x2160 xc:'#1e1e2e' "$out"
+    magick -size 3840x2160 xc:'#c9b890' "$out"
   '';
 in
 

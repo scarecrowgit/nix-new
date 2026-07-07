@@ -35,7 +35,6 @@ in
     postgresql
     rclone
     nodejs_22
-    claude-code
     blueman
     pavucontrol
   ] ++ (with flakePkgs; [
