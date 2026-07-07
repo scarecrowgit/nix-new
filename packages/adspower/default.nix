@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchurl, dpkg, copyDesktopItems, makeDesktopItem, autoPatchelfHook
+{ lib, stdenv, fetchurl, dpkg, copyDesktopItems, makeDesktopItem, autoPatchelfHook, makeWrapper
 , alsa-lib, at-spi2-atk, at-spi2-core, atk, cairo, cups, dbus, expat
 , fontconfig, freetype, gdk-pixbuf, glib, gtk3, harfbuzz, libdrm, libglvnd
 , libnotify, libpulseaudio, libxcb, libX11, libXcomposite, libXcursor
@@ -24,15 +24,7 @@ let
     comment = "Anti-detect browser for multi-accounting";
     categories = [ "Network" "WebBrowser" ];
   };
-in
-stdenv.mkDerivation {
-  inherit pname version;
-
-  src = src;
-
-  nativeBuildInputs = [ dpkg copyDesktopItems autoPatchelfHook ];
-
-  buildInputs = [
+  runtimeLibs = [
     alsa-lib at-spi2-atk at-spi2-core atk cairo cups dbus expat
     fontconfig freetype gdk-pixbuf glib gtk3 harfbuzz libdrm libglvnd
     libnotify libpulseaudio libxcb libX11 libXcomposite libXcursor
@@ -43,6 +35,15 @@ stdenv.mkDerivation {
     sqlite bzip2 snappy libvpx brotli zstd wayland libxshmfence
     libappindicator-gtk3 libthai pciutils vips
   ];
+in
+stdenv.mkDerivation {
+  inherit pname version;
+
+  src = src;
+
+  nativeBuildInputs = [ dpkg copyDesktopItems autoPatchelfHook makeWrapper ];
+
+  buildInputs = runtimeLibs;
 
   dontConfigure = true;
   dontBuild = true;
@@ -70,11 +71,10 @@ stdenv.mkDerivation {
     # Create vips compatibility symlink
     ln -sf ${lib.getLib vips}/lib/libvips-cpp.so "$out/opt/AdsPower Global/libvips-cpp.so.8.16.1"
 
-    cat > $out/bin/adspower << WRAPPER
-  #! ${stdenv.shell}
-  exec "$out/opt/AdsPower Global/adspower_global" "\$@"
-  WRAPPER
-    chmod +x $out/bin/adspower
+    wrapProgram "$out/opt/AdsPower Global/adspower_global" \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
+
+    makeWrapper "$out/opt/AdsPower Global/adspower_global" $out/bin/adspower
 
     install -Dm644 -t $out/share/applications ${desktopItem}/share/applications/*
   '';

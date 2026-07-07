@@ -40,8 +40,9 @@ in
       pkgs.bibata-cursors
     ];
     videoDrivers = hostVars.videoDrivers;
-    xkb.layout = hostVars.xkbLayout;
+    xkb.layout = builtins.concatStringsSep "," hostVars.kbdLayouts;
     xkb.variant = hostVars.xkbVariant;
+    xkb.options = hostVars.xkbOptions;
     extraSessionCommands = ''
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
       ${pkgs.dunst}/bin/dunst &

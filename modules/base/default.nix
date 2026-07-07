@@ -16,5 +16,9 @@
     stdenv.cc.cc
     zlib
     fuse3
+    mesa
+    libglvnd
+    fontconfig
+    freetype
   ];
 }

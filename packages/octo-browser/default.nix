@@ -1,4 +1,5 @@
-{ lib, stdenv, fetchurl, gnutar, copyDesktopItems, makeDesktopItem, autoPatchelfHook
+{ lib, stdenv, fetchurl, gnutar, copyDesktopItems, makeDesktopItem
+, autoPatchelfHook, makeWrapper
 , alsa-lib, at-spi2-atk, at-spi2-core, atk, cairo, cups, dbus, expat
 , fontconfig, freetype, gdk-pixbuf, glib, gtk3, harfbuzz, libdrm, libglvnd
 , libnotify, libpulseaudio, libxcb, libX11, libXcomposite, libXcursor
@@ -24,15 +25,7 @@ let
     comment = "Anti-detect browser for multi-accounting";
     categories = [ "Network" "WebBrowser" ];
   };
-in
-stdenv.mkDerivation {
-  inherit pname version;
-
-  src = src;
-
-  nativeBuildInputs = [ gnutar copyDesktopItems autoPatchelfHook ];
-
-  buildInputs = [
+  runtimeLibs = [
     alsa-lib at-spi2-atk at-spi2-core atk cairo cups dbus expat
     fontconfig freetype gdk-pixbuf glib gtk3 harfbuzz libdrm libglvnd
     libnotify libpulseaudio libxcb libX11 libXcomposite libXcursor
@@ -43,6 +36,15 @@ stdenv.mkDerivation {
     sqlite bzip2 snappy libvpx brotli zstd wayland libxshmfence
     libappindicator-gtk3 libthai pciutils
   ];
+in
+stdenv.mkDerivation {
+  inherit pname version;
+
+  src = src;
+
+  nativeBuildInputs = [ gnutar copyDesktopItems autoPatchelfHook makeWrapper ];
+
+  buildInputs = runtimeLibs;
 
   sourceRoot = ".";
 
@@ -53,11 +55,11 @@ stdenv.mkDerivation {
     mkdir -p $out/bin $out/libexec
     install -Dm755 OctoBrowser.AppImage $out/libexec/octo-browser/octo-browser
 
-    cat > $out/bin/octo-browser << WRAPPER
-  #! ${stdenv.shell}
-  exec "$out/libexec/octo-browser/octo-browser" "\$@"
-  WRAPPER
-    chmod +x $out/bin/octo-browser
+    wrapProgram $out/libexec/octo-browser/octo-browser \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+      --set LIBGL_DRIVERS_PATH /run/opengl-driver/lib/dri
+
+    makeWrapper $out/libexec/octo-browser/octo-browser $out/bin/octo-browser
 
     install -Dm644 -t $out/share/applications ${desktopItem}/share/applications/*
   '';

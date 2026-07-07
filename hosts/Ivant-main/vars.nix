@@ -10,6 +10,7 @@
   xkbLayout = "us";
   xkbVariant = "";
   kbdLayouts = [ "us" "ru" ];
+  xkbOptions = "grp:ctrl_space_toggle";
   terminal = "kitty";
   tailscale = true;
   features = {
