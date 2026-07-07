@@ -14,7 +14,7 @@
  enum { ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle,
 -       ClkClientWin, ClkRootWin, ClkLast }; /* clicks */
 +       ClkClientWin, ClkRootWin,
-+       ClkBtnPower, ClkBtnBluetooth, ClkBtnSound, ClkBtnVolume, ClkBtnNetwork,
++       ClkBtnBluetooth, ClkBtnVolume, ClkBtnPower,
 +       ClkLast }; /* clicks */
  
  typedef union {
@@ -23,7 +23,7 @@
  static int bvp;              /* bottom vertical padding for bar */
  static int lsp;              /* left side padding for bar */
  static int rsp;              /* right side padding for bar */
-+static int barbtn_x[5], barbtn_w[5];
++static int barbtn_x[3], barbtn_w[3];
 +static char barvolstr[16] = "?%";
 +static time_t barvol_ts = 0;
  #endif
@@ -39,13 +39,13 @@
 -			click = ClkWinTitle;
 +		else {
 +			int b;
-+			for (b = 0; b < 5; b++) {
++			for (b = 0; b < 3; b++) {
 +				if (ev->x >= barbtn_x[b] && ev->x < barbtn_x[b] + barbtn_w[b]) {
-+					click = ClkBtnPower + b;
++					click = ClkBtnBluetooth + b;
 +					break;
 +				}
 +			}
-+			if (b == 5)
++			if (b == 3)
 +				click = ClkWinTitle;
 +		}
  	} else if ((c = wintoclient(ev->window))) {
@@ -91,7 +91,7 @@
        m->canvas[tagidx].cx / COORDINATES_DIVISOR,
        m->canvas[tagidx].cy / COORDINATES_DIVISOR);
      w = TEXTW(coords);
-@@ -905,28 +917,57 @@
+@@ -905,28 +917,58 @@
  
  #endif
  
@@ -126,20 +126,21 @@
 +		}
 +		char vollabel[24];
 +		snprintf(vollabel, sizeof(vollabel), BTN_VOLUME " %s", barvolstr);
-+		const char *btnlabels[5] = { BTN_POWER, BTN_BLUETOOTH, BTN_SOUND, vollabel, BTN_NETWORK };
++		const char *btnlabels[3] = { BTN_BLUETOOTH, vollabel, BTN_POWER };
 +		int rx, b, cx, cw;
 +		char clockstr[32];
 +		time_t now;
 +		struct tm *tm_info;
-+		rx = m->ww - lsp - rsp;
-+		for (b = 4; b >= 0; b--) {
++		rx = m->ww - lsp - rsp - 8;
++		for (b = 2; b >= 0; b--) {
 +			barbtn_w[b] = TEXTW(btnlabels[b]);
 +			rx -= barbtn_w[b];
 +			barbtn_x[b] = rx;
 +		}
 +		drw_setscheme(drw, scheme[SchemeNorm]);
-+		for (b = 0; b < 5; b++)
++		for (b = 0; b < 3; b++)
 +			drw_text(drw, barbtn_x[b], 0, barbtn_w[b], bh, lrpad / 2, btnlabels[b], 0);
++		drw_rect(drw, m->ww - lsp - rsp - 8, 0, 8, bh, 1, 1);
 +		now = time(NULL);
 +		tm_info = localtime(&now);
 +		{
