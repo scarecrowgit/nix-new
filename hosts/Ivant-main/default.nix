@@ -18,7 +18,6 @@
     ./boot.nix
     ./packages.nix
     ./desktop.nix
-    ./features
   ];
 
   networking.hostName = hostVars.hostName;
