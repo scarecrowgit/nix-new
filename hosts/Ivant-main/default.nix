@@ -15,6 +15,7 @@
     ../../modules/desktop/neovim
     ../../modules/desktop/yazi.nix
     ./hardware-configuration.nix
+    ./boot.nix
     ./packages.nix
     ./desktop.nix
     ./features
@@ -26,6 +27,7 @@
     ExecStartPre = "-${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
   };
 
+  hardware.graphics.enable = true;
   hardware.bluetooth.enable = true;
   programs.dconf.enable = true;
 
