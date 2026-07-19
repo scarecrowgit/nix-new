@@ -46,6 +46,11 @@
 
   system.stateVersion = hostVars.stateVersion;
 
+  services.openssh = {
+    enable = true;
+    settings.PasswordAuthentication = true;
+  };
+
   services.tailscale = lib.mkIf (hostVars.tailscale or false) {
     enable = true;
     extraUpFlags = [ "--ssh" ];
