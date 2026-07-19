@@ -10,17 +10,23 @@ in
 
 {
   environment.variables = {
-    XCURSOR_THEME = "Bibata-Modern-Ice";
-    XCURSOR_SIZE = "24";
     GTK_THEME = "Adwaita:dark";
   };
 
   home-manager.sharedModules = [
-    (_: {
+    ({ pkgs, ... }: {
       gtk = {
         enable = true;
         gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
         gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+      };
+
+      home.pointerCursor = {
+        package = pkgs.bibata-cursors;
+        name = "Bibata-Modern-Ice";
+        size = 24;
+        x11.enable = true;
+        gtk.enable = true;
       };
     })
   ];
@@ -28,7 +34,11 @@ in
   programs.slock.enable = true;
 
   services.libinput.enable = true;
-  services.libinput.mouse.accelSpeed = "-0.05";
+  services.libinput.mouse = {
+    accelProfile = "flat";
+    accelSpeed = "0";
+    naturalScrolling = true;
+  };
 
   desktop.vxwm = {
     enable = true;
@@ -44,6 +54,7 @@ in
     xkb.variant = hostVars.xkbVariant;
     xkb.options = hostVars.xkbOptions;
     extraSessionCommands = ''
+      ${pkgs.xrandr}/bin/xrandr --output DisplayPort-4 --mode 1920x1080 --rate 180
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
       ${pkgs.dunst}/bin/dunst &
       ${pkgs.blueman}/bin/blueman-applet &
