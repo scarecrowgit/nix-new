@@ -6,38 +6,61 @@ in
 
 {
   environment.systemPackages = with pkgs; [
+    # Browsers
     firefox
-    fastfetch
-    microfetch
-    kitty
-    opencode
-    obsidian
-    proton-vpn
-    github-desktop
-    mattermost-desktop
+
+    # Communication
     thunderbird
+    mattermost-desktop
     ayugram-desktop
+    discord
+
+    # Desktop apps
+    obsidian
     morgen
     obs-studio
-    pfetch
-    gemini-cli
+    spotify
+    spicetify-cli
+    github-desktop
+    proton-vpn
     lmstudio
-    (python3.withPackages (ps: with ps; [ pyftpdlib ]))
-    ansible
-    bind
+
+    # AI assistants
+    opencode
+    gemini-cli
     codex
-    k9s
+
+    # Terminal & eye candy
+    kitty
+    fastfetch
+    microfetch
+    pfetch
+    cava
+
+    # DevOps / cloud
     awscli2
     terraform
     kubectl
     kubernetes-helm
+    k9s
     argocd
+    ansible
     postgresql
     rclone
+    bind
+
+    # Development
     nodejs_22
+    (python3.withPackages (ps: with ps; [ pyftpdlib ]))
+
+    # System utilities
     blueman
     pavucontrol
+    unzip
+    zip
+    p7zip
   ] ++ (with flakePkgs; [
+    # Anti-detect browsers (built from ./packages)
     octo-browser
     dolphin-anty
     adspower
