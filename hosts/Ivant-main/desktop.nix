@@ -55,6 +55,7 @@ in
     xkb.options = hostVars.xkbOptions;
     extraSessionCommands = ''
       ${pkgs.xrandr}/bin/xrandr --output DisplayPort-4 --mode 1920x1080 --rate 180
+      ${pkgs.xset}/bin/xset s off -dpms
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
       ${pkgs.dunst}/bin/dunst &
       ${pkgs.blueman}/bin/blueman-applet &

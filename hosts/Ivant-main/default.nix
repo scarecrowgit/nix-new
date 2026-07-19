@@ -51,6 +51,14 @@
     settings.PasswordAuthentication = true;
   };
 
+  # Keep the box reachable over SSH: never suspend or hibernate
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
+  };
+
   services.tailscale = lib.mkIf (hostVars.tailscale or false) {
     enable = true;
     extraUpFlags = [ "--ssh" ];
