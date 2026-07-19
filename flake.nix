@@ -18,10 +18,6 @@
       url = "github:yokoffing/Betterfox";
       flake = false;
     };
-    neovim = {
-      url = "github:Sly-Harvey/nvim";
-      flake = false;
-    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
@@ -50,10 +46,10 @@
             config.allowUnfree = true;
           };
         in
-        {
+        rec {
           vcompmgr = pkgs.callPackage ./packages/vcompmgr { };
           vxwm = pkgs.callPackage ./packages/vxwm { };
-          default = pkgs.callPackage ./packages/vxwm { };
+          default = vxwm;
           octo-browser = pkgs.callPackage ./packages/octo-browser { };
           dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
           adspower = pkgs.callPackage ./packages/adspower { };
