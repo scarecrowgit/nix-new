@@ -5,6 +5,7 @@
     inputs.home-manager.nixosModules.home-manager
     ../../modules/base
     ../../modules/base/openvpn
+    ../../modules/base/docker
     ../../modules/desktop/vxwm.nix
     ../../modules/desktop/picom.nix
     ../../modules/desktop/lemonbar.nix
@@ -14,13 +15,20 @@
     ../../modules/desktop/zen-twilight
     ../../modules/desktop/neovim
     ../../modules/desktop/yazi.nix
+    ../../modules/desktop/thunar.nix
     ./hardware-configuration.nix
     ./boot.nix
     ./packages.nix
     ./desktop.nix
+    ./storage.nix
   ];
 
   networking.hostName = hostVars.hostName;
+
+  # The LAN router advertises itself as an IPv6 gateway but hands out no prefix,
+  # so the RA default route is a black hole: v6 connects hang until they time out.
+  # Node-based apps (AdsPower's backend) try v6 first and never fall back in time.
+  networking.dhcpcd.extraConfig = "noipv6rs";
 
   systemd.services.resolvconf.serviceConfig = {
     ExecStartPre = "-${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";

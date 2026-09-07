@@ -1,0 +1,81 @@
+--- a/vxwm.c
++++ b/vxwm.c
+@@ -22,6 +22,8 @@
+ #include <unistd.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
++#include <sys/select.h>
++#include <sys/time.h>
+ #include <X11/cursorfont.h>
+ #include <X11/keysym.h>
+ #include <X11/Xatom.h>
+@@ -325,7 +327,7 @@
+ static int rsp;              /* right side padding for bar */
+ static int barbtn_x[3], barbtn_w[3];
+ static char barvolstr[16] = "?%";
+-static time_t barvol_ts = 0;
++static long barvol_ts_ms = 0;
+ #endif
+ 
+ static int (*xerrorxlib)(Display *, XErrorEvent *);
+@@ -909,15 +911,18 @@
+ 
+ 	if (m == selmon) {
+ 		{
+-			time_t _now = time(NULL);
+-			if (_now - barvol_ts >= 2) {
++			struct timespec _ts;
++			long _now_ms;
++			clock_gettime(CLOCK_MONOTONIC, &_ts);
++			_now_ms = _ts.tv_sec * 1000L + _ts.tv_nsec / 1000000L;
++			if (_now_ms - barvol_ts_ms >= 100) {
+ 				FILE *_f = popen("wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null", "r");
+ 				if (_f) {
+ 					float _v = 0;
+ 					if (fscanf(_f, "Volume: %f", &_v) == 1)
+ 						snprintf(barvolstr, sizeof(barvolstr), "%d%%", (int)(_v * 100 + 0.5f));
+ 					pclose(_f);
+-					barvol_ts = _now;
++					barvol_ts_ms = _now_ms;
+ 				}
+ 			}
+ 		}
+@@ -1813,11 +1818,35 @@
+ run(void)
+ {
+ 	XEvent ev;
++	int xfd = ConnectionNumber(dpy);
++	struct timeval tv;
++	fd_set fds;
++	struct timespec ts;
++	long last_tick_ms = 0, now_ms;
++
+ 	/* main event loop */
+ 	XSync(dpy, False);
+-	while (running && !XNextEvent(dpy, &ev))
+-		if (handler[ev.type])
+-			handler[ev.type](&ev); /* call handler */
++	while (running) {
++		FD_ZERO(&fds);
++		FD_SET(xfd, &fds);
++		tv.tv_sec = 0;
++		tv.tv_usec = 100000;
++		select(xfd + 1, &fds, NULL, NULL, &tv);
++		while (running && XPending(dpy)) {
++			XNextEvent(dpy, &ev);
++			if (handler[ev.type])
++				handler[ev.type](&ev); /* call handler */
++		}
++		/* idle tick: force at most one bar redraw per 100ms so the
++		 * clock/volume stay live even without a triggering X event,
++		 * and even if the connection is kept busy by other traffic */
++		clock_gettime(CLOCK_MONOTONIC, &ts);
++		now_ms = ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
++		if (now_ms - last_tick_ms >= 100) {
++			drawbars();
++			last_tick_ms = now_ms;
++		}
++	}
+ }
+ 
+ void

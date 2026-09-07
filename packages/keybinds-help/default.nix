@@ -18,7 +18,9 @@ writeShellApplication {
       --height=900 \
       --column="Key:" \
       --column="Action:" \
-      "Super a / space / p"   "Application launcher (rofi)" \
+      "Super a / space / p"   "Application launcher (rofi drun)" \
+      "Super v"               "Clipboard history" \
+      "Super e"               "File manager (thunar)" \
       "Super Return"          "Launch terminal (kitty)" \
       "Super t"               "Launch browser (firefox)" \
       "Super Shift Return"    "Launch terminal (kitty)" \

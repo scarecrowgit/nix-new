@@ -71,8 +71,11 @@ stdenv.mkDerivation {
     # Create vips compatibility symlink
     ln -sf ${lib.getLib vips}/lib/libvips-cpp.so "$out/opt/AdsPower Global/libvips-cpp.so.8.16.1"
 
+    # The bundled Node backend (main.min.js) resolves v6-first and stalls 30s per
+    # request on networks with a dead IPv6 route, which blocks browser-core downloads
     wrapProgram "$out/opt/AdsPower Global/adspower_global" \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+      --set-default NODE_OPTIONS "--dns-result-order=ipv4first"
 
     makeWrapper "$out/opt/AdsPower Global/adspower_global" $out/bin/adspower
 

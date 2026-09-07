@@ -117,7 +117,9 @@ static const Layout layouts[] = {
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 static char dmenumon[2] = "0";
-static const char *dmenucmd[]   = { "rofi", "-show", "run", NULL };
+static const char *dmenucmd[]   = { "launcher", "drun", NULL };
+static const char *clipcmd[]    = { "clipmanager", NULL };
+static const char *filecmd[]    = { "thunar", NULL };
 static const char *termcmd[]    = { "kitty", NULL };
 static const char *browsercmd[] = { "zen-twilight", NULL };
 static const char *lockcmd[]    = { "slock", NULL };
@@ -132,9 +134,10 @@ static const char *powercmd[]    = { "/bin/sh", "-c",
     "esac",
     NULL };
 static const char *btcmd[]       = { "blueman-manager", NULL };
+static const char *screenshotcmd[] = { "flameshot", "gui", NULL };
 static const char *soundcmd[]    = { "pavucontrol", NULL };
-static const char *volcmd_up[]   = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
-static const char *volcmd_down[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
+static const char *volcmd_up[]   = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "1%+", NULL };
+static const char *volcmd_down[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "1%-", NULL };
 static const char *networkcmd[]  = { "/bin/sh", "-c",
     "kitty --title Network -e sh -c '"
     "ip -c addr show; echo; tailscale status 2>/dev/null; "
@@ -152,6 +155,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_a,        spawn,                {.v = dmenucmd } },
 	{ MODKEY,                       XK_space,    spawn,                {.v = dmenucmd } },
 	{ MODKEY,                       XK_p,        spawn,                {.v = dmenucmd } },
+	{ MODKEY,                       XK_v,        spawn,                {.v = clipcmd } },
+	{ MODKEY,                       XK_e,        spawn,                {.v = filecmd } },
 	/* Terminal */
 	{ MODKEY,                       XK_Return,   spawn,                {.v = termcmd } },
 	{ MODKEY,                       XK_t,        spawn,                {.v = browsercmd } },
@@ -269,16 +274,18 @@ static const Key keys[] = {
 #if ZOOM
 	{ ALTERNATE_MODKEY,             XK_r,        spawn,                {.v = zoomreset } },
 #endif
+	/* Screenshot */
+	{ MODKEY|ShiftMask,             XK_p,        spawn,                {.v = screenshotcmd } },
 	/* Media keys */
-	{ 0,                            XF86XK_AudioLowerVolume,  spawn,  SHCMD("pamixer -d 2") },
-	{ 0,                            XF86XK_AudioRaiseVolume,  spawn,  SHCMD("pamixer -i 2") },
-	{ 0,                            XF86XK_AudioMute,         spawn,  SHCMD("pamixer -t") },
+	{ 0,                            XF86XK_AudioLowerVolume,  spawn,  {.v = volcmd_down } },
+	{ 0,                            XF86XK_AudioRaiseVolume,  spawn,  {.v = volcmd_up } },
+	{ 0,                            XF86XK_AudioMute,         spawn,  SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") },
 	{ 0,                            XF86XK_AudioPlay,         spawn,  SHCMD("playerctl play-pause") },
 	{ 0,                            XF86XK_AudioNext,         spawn,  SHCMD("playerctl next") },
 	{ 0,                            XF86XK_AudioPrev,         spawn,  SHCMD("playerctl previous") },
 	{ 0,                            XF86XK_MonBrightnessDown, spawn,  SHCMD("brightnessctl set 2%-") },
 	{ 0,                            XF86XK_MonBrightnessUp,   spawn,  SHCMD("brightnessctl set +2%") },
-	{ 0,                            XF86XK_AudioMicMute,      spawn,  SHCMD("pamixer --default-source -t") },
+	{ 0,                            XF86XK_AudioMicMute,      spawn,  SHCMD("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle") },
 };
 
 static const Button buttons[] = {

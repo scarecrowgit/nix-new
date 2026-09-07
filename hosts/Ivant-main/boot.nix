@@ -5,7 +5,7 @@
     systemd-boot.enable = false;
     efi.canTouchEfiVariables = true;
     efi.efiSysMountPoint = "/boot";
-    timeout = null; # Display bootloader indefinitely until user selects OS
+    timeout = 15; # Auto-boot default entry after 15s if nothing is selected
     grub = {
       enable = true;
       device = "nodev";

@@ -24,6 +24,7 @@ in
     github-desktop
     proton-vpn
     lmstudio
+    zoom-us
 
     # AI assistants
     opencode
@@ -39,6 +40,7 @@ in
 
     # DevOps / cloud
     awscli2
+    yandex-cloud   # `yc` - Yandex Cloud CLI (S3 backups live in the kz1 region)
     terraform
     kubectl
     kubernetes-helm
@@ -52,6 +54,7 @@ in
     # Development
     nodejs_22
     (python3.withPackages (ps: with ps; [ pyftpdlib ]))
+    jetbrains.datagrip
 
     # System utilities
     blueman
@@ -59,6 +62,9 @@ in
     unzip
     zip
     p7zip
+    flameshot
+    btop
+    wireguard-tools
   ] ++ (with flakePkgs; [
     # Anti-detect browsers (built from ./packages)
     octo-browser

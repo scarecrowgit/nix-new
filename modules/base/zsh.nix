@@ -29,11 +29,20 @@ in
 
             source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
 
+            # sourced synchronously (not zsh-defer'd) so the up/down arrow
+            # bindings are active immediately, before the first keypress
+            source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+            # bind both normal-mode (^[[A) and application-cursor-mode (^[OA)
+            # sequences: zle's smkx switches kitty (and others) between the two
+            bindkey "^[[A" history-substring-search-up
+            bindkey "^[[B" history-substring-search-down
+            bindkey "^[OA" history-substring-search-up
+            bindkey "^[OB" history-substring-search-down
+
             zsh-defer -c 'autoload -Uz compinit && compinit -C'
             zsh-defer -c 'source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
             zsh-defer -c 'source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh; ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6f615b"'
             zsh-defer -c 'source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh'
-            zsh-defer -c 'source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh; bindkey "^[[A" history-substring-search-up; bindkey "^[[B" history-substring-search-down'
             zsh-defer -c 'eval "$(direnv hook zsh)"' 2>/dev/null
             zsh-defer -c 'eval "$(zoxide init zsh)"' 2>/dev/null
 

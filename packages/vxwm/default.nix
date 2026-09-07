@@ -24,6 +24,7 @@ stdenv.mkDerivation rec {
   patches = [
     ./floating-size.patch
     ./bar-redesign.patch
+    ./bar-tick.patch
   ];
 
   buildInputs = [

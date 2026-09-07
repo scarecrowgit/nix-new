@@ -10,15 +10,25 @@ in
 
 {
   environment.variables = {
-    GTK_THEME = "Adwaita:dark";
+    GTK_THEME = "Yaru-dark";
   };
 
   home-manager.sharedModules = [
-    ({ pkgs, ... }: {
+    ({ pkgs, config, ... }: {
       gtk = {
         enable = true;
+        theme = {
+          name = "Yaru-dark";
+          package = pkgs.yaru-theme;
+        };
+        iconTheme = {
+          name = "Yaru-dark";
+          package = pkgs.yaru-theme;
+        };
         gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
         gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+        # Yaru ships gtk-4.0 styles; keep theming gtk4 apps (silences the 26.05 default-change warning)
+        gtk4.theme = config.gtk.theme;
       };
 
       home.pointerCursor = {
@@ -46,6 +56,8 @@ in
     extraPackages = [
       (pkgs.callPackage ../../packages/keybinds-help { })
       (pkgs.callPackage ../../packages/st { })
+      (pkgs.callPackage ../../packages/launcher { })
+      (pkgs.callPackage ../../packages/clipmanager { })
       pkgs.feh
       pkgs.bibata-cursors
     ];
@@ -59,6 +71,7 @@ in
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
       ${pkgs.dunst}/bin/dunst &
       ${pkgs.blueman}/bin/blueman-applet &
+      ${pkgs.haskellPackages.greenclip}/bin/greenclip daemon &
     '';
   };
 }
