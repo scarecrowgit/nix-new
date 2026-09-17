@@ -23,6 +23,11 @@
     ./storage.nix
   ];
 
+  # Bump Discord past the stale version pinned in nixpkgs (see overlays/discord.nix)
+  nixpkgs.overlays = [
+    (import ../../overlays/discord.nix)
+  ];
+
   networking.hostName = hostVars.hostName;
 
   # The LAN router advertises itself as an IPv6 gateway but hands out no prefix,

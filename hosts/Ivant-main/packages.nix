@@ -33,6 +33,7 @@ in
 
     # Terminal & eye candy
     kitty
+    tmux
     fastfetch
     microfetch
     pfetch

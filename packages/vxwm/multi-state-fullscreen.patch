@@ -1,0 +1,90 @@
+--- a/vxwm.c
++++ b/vxwm.c
+@@ -241,6 +241,7 @@
+ static void focusmon(const Arg *arg);
+ static void focusstack(const Arg *arg);
+ static Atom getatomprop(Client *c, Atom prop);
++static int hasatomprop(Client *c, Atom prop, Atom target);
+ static int getrootptr(int *x, int *y);
+ static long getstate(Window w);
+ static int gettextprop(Window w, Atom atom, char *text, unsigned int size);
+@@ -707,7 +708,14 @@
+ 	if ((c = wintoclient(ev->window))) {
+ 		if (ev->value_mask & CWBorderWidth)
+ 			c->bw = ev->border_width;
+-		else if (c->isfloating || !selmon->lt[selmon->sellt]->arrange) {
++		else if (c->isfullscreen && lockfullscreen) {
++			/* Ignore geometry a fullscreen client requests for itself
++			 * (e.g. flameshot's capture overlay re-asserting a small
++			 * size right after being mapped) and just reassert the
++			 * real on-screen geometry via a synthetic ConfigureNotify,
++			 * per lockfullscreen's intent. */
++			configure(c);
++		} else if (c->isfloating || !selmon->lt[selmon->sellt]->arrange) {
+ 			m = c->mon;
+ 			if (ev->value_mask & CWX) {
+ 				c->oldx = c->x;
+@@ -1068,6 +1076,35 @@
+ }
+ 
+ int
++hasatomprop(Client *c, Atom prop, Atom target)
++{
++	int format;
++	unsigned long i, nitems, dl;
++	unsigned char *p = NULL;
++	Atom da, *atoms;
++	int found = 0;
++
++	/* Unlike getatomprop(), this scans every atom in a (possibly
++	 * multi-valued) property instead of only the first one, so windows
++	 * that set e.g. _NET_WM_STATE to {ABOVE, FULLSCREEN, STAYS_ON_TOP}
++	 * are still recognized as fullscreen even though FULLSCREEN isn't
++	 * first in the list. */
++	if (XGetWindowProperty(dpy, c->win, prop, 0L, 64L, False, XA_ATOM,
++		&da, &format, &nitems, &dl, &p) == Success && p) {
++		if (format == 32) {
++			atoms = (Atom *)p;
++			for (i = 0; i < nitems; i++)
++				if (atoms[i] == target) {
++					found = 1;
++					break;
++				}
++		}
++		XFree(p);
++	}
++	return found;
++}
++
++int
+ getrootptr(int *x, int *y)
+ {
+ 	int di;
+@@ -1337,6 +1374,15 @@
+ 		unfocus(selmon->sel, 0);
+ 	c->mon->sel = c;
+ 	arrange(c->mon);
++	if (c->isfullscreen)
++		/* Whatever ran between updatewindowtype() and here (new-window
++		 * placement policy, size-hint bookkeeping, etc.) may have moved
++		 * or resized this client away from the monitor-filling geometry
++		 * setfullscreen() gave it earlier in this same call. Reassert it
++		 * once, right before the window becomes visible, so a client
++		 * that's fullscreen from the moment it maps (e.g. flameshot's
++		 * capture overlay) actually appears fullscreen. */
++		resizeclient(c, c->mon->mx, c->mon->my, c->mon->mw, c->mon->mh);
+ 	XMapWindow(dpy, c->win);
+ 	focus(NULL);
+ #if WARP_TO_CLIENT && WARP_TO_CENTER_OF_NEW_WINDOW 
+@@ -2584,10 +2630,9 @@
+ void
+ updatewindowtype(Client *c)
+ {
+-	Atom state = getatomprop(c, netatom[NetWMState]);
+ 	Atom wtype = getatomprop(c, netatom[NetWMWindowType]);
+ 
+-	if (state == netatom[NetWMFullscreen])
++	if (hasatomprop(c, netatom[NetWMState], netatom[NetWMFullscreen]))
+ 		setfullscreen(c, 1);
+ 	if (wtype == netatom[NetWMWindowTypeDialog])
+ 		c->isfloating = 1;

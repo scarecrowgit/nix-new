@@ -25,6 +25,13 @@ stdenv.mkDerivation rec {
     ./floating-size.patch
     ./bar-redesign.patch
     ./bar-tick.patch
+    # updatewindowtype() only inspected the first atom in a client's
+    # (possibly multi-valued) _NET_WM_STATE property. Apps that advertise
+    # fullscreen alongside other states (e.g. flameshot's capture overlay
+    # sets ABOVE, FULLSCREEN, STAYS_ON_TOP in that order) were never
+    # recognized as fullscreen and got tiled/floated at whatever geometry
+    # instead of covering the screen. See modules/desktop/vxwm.nix.
+    ./multi-state-fullscreen.patch
   ];
 
   buildInputs = [

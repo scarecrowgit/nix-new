@@ -7,6 +7,7 @@
     ./nix.nix
     ./zsh.nix
     ./starship.nix
+    ./tmux.nix
     ./fonts.nix
   ];
 
