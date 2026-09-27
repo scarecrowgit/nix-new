@@ -3,6 +3,7 @@
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
+    inputs.lanzaboote.nixosModules.lanzaboote
     ../../modules/base
     ../../modules/base/openvpn
     ../../modules/base/docker

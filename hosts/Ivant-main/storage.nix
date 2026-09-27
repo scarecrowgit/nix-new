@@ -6,4 +6,10 @@
     fsType = "ext4";
     options = [ "defaults" "nofail" ];
   };
+
+  fileSystems."/mnt/archive" = {
+    device = "/dev/disk/by-label/archive";
+    fsType = "ext4";
+    options = [ "defaults" "nofail" ];
+  };
 }

@@ -8,6 +8,8 @@
     ./zsh.nix
     ./starship.nix
     ./tmux.nix
+    ./gh.nix
+    ./hermes.nix
     ./fonts.nix
   ];
 

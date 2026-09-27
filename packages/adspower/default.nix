@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchurl, dpkg, copyDesktopItems, makeDesktopItem, autoPatchelfHook, makeWrapper
+{ lib, stdenv, fetchurl, dpkg, asar, copyDesktopItems, makeDesktopItem, autoPatchelfHook, makeWrapper
 , alsa-lib, at-spi2-atk, at-spi2-core, atk, cairo, cups, dbus, expat
 , fontconfig, freetype, gdk-pixbuf, glib, gtk3, harfbuzz, libdrm, libglvnd
 , libnotify, libpulseaudio, libxcb, libX11, libXcomposite, libXcursor
@@ -41,7 +41,7 @@ stdenv.mkDerivation {
 
   src = src;
 
-  nativeBuildInputs = [ dpkg copyDesktopItems autoPatchelfHook makeWrapper ];
+  nativeBuildInputs = [ dpkg asar copyDesktopItems autoPatchelfHook makeWrapper ];
 
   buildInputs = runtimeLibs;
 
@@ -55,6 +55,19 @@ stdenv.mkDerivation {
   installPhase = ''
     mkdir -p $out/bin $out/opt $out/share
     cp -r opt/AdsPower\ Global $out/opt/
+
+    # The Node backend (main.min.js) is forked by the Electron main process, which
+    # blanks NODE_OPTIONS, so pass flags via execArgv instead. On networks with a dead
+    # IPv6 route, Node's happy-eyeballs gives each address 250ms, drops the slow v4
+    # attempt and hangs on v6, so API calls time out and profiles fail to open.
+    asar extract "$out/opt/AdsPower Global/resources/app.asar" app
+    substituteInPlace app/dist/main.js \
+      --replace-fail 'B.fork(Ie,{cwd:Ce,env:a,silent:!0})' \
+        'B.fork(Ie,{cwd:Ce,env:a,silent:!0,execArgv:["--no-network-family-autoselection","--dns-result-order=ipv4first"]})'
+    rm -r "$out/opt/AdsPower Global/resources/app.asar"{,.unpacked}
+    asar pack app "$out/opt/AdsPower Global/resources/app.asar" \
+      --unpack-dir '{node_modules/koffi,node_modules/@img/{sharp-darwin-x64,sharp-libvips-darwin-x64,sharp-linuxmusl-x64,sharp-linux-x64}}'
+    rm -r app
 
     # Remove platform-specific .node files for other OSes/ABIs
     find $out/opt \( -name "*.node" -o -name "*.so" \) \( \
@@ -71,11 +84,8 @@ stdenv.mkDerivation {
     # Create vips compatibility symlink
     ln -sf ${lib.getLib vips}/lib/libvips-cpp.so "$out/opt/AdsPower Global/libvips-cpp.so.8.16.1"
 
-    # The bundled Node backend (main.min.js) resolves v6-first and stalls 30s per
-    # request on networks with a dead IPv6 route, which blocks browser-core downloads
     wrapProgram "$out/opt/AdsPower Global/adspower_global" \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
-      --set-default NODE_OPTIONS "--dns-result-order=ipv4first"
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
 
     makeWrapper "$out/opt/AdsPower Global/adspower_global" $out/bin/adspower
 
