@@ -1,42 +1,14 @@
 { hostVars, pkgs, ... }:
 
-let
-  wallpaper = pkgs.runCommand "monochrome-wallpaper.png" {
-    nativeBuildInputs = [ pkgs.imagemagick ];
-  } ''
-    magick -size 3840x2160 xc:'#c9b890' "$out"
-  '';
-in
-
 {
-  environment.variables = {
-    GTK_THEME = "Yaru-dark";
-  };
-
   home-manager.sharedModules = [
-    ({ pkgs, config, ... }: {
-      gtk = {
-        enable = true;
-        theme = {
-          name = "Yaru-dark";
-          package = pkgs.yaru-theme;
-        };
-        iconTheme = {
-          name = "Yaru-dark";
-          package = pkgs.yaru-theme;
-        };
-        gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
-        gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
-        # Yaru ships gtk-4.0 styles; keep theming gtk4 apps (silences the 26.05 default-change warning)
-        gtk4.theme = config.gtk.theme;
-      };
-
+    ({ pkgs, ... }: {
       home.pointerCursor = {
         package = pkgs.bibata-cursors;
         name = "Bibata-Modern-Ice";
         size = 24;
-        x11.enable = true;
-        gtk.enable = true;
+        x11.enable = false;
+        gtk.enable = false;
       };
 
       # xdg-desktop-portal-gtk's Settings backend reports color-scheme from
@@ -50,45 +22,30 @@ in
       # covers on a real GNOME desktop automatically.
       dconf.settings."org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
-        gtk-theme = "Yaru-dark";
       };
     })
   ];
 
-  programs.slock.enable = true;
-
-  services.libinput.enable = true;
-  services.libinput.mouse = {
-    accelProfile = "flat";
-    accelSpeed = "0";
-    naturalScrolling = true;
-  };
-
-  desktop.vxwm = {
+  desktop.niri = {
     enable = true;
-    compositorPackage = pkgs.picom;
-    extraPackages = [
-      (pkgs.callPackage ../../packages/keybinds-help { })
-      (pkgs.callPackage ../../packages/st { })
-      (pkgs.callPackage ../../packages/launcher { })
-      (pkgs.callPackage ../../packages/clipmanager { })
-      pkgs.feh
-      pkgs.bibata-cursors
-    ];
-    videoDrivers = hostVars.videoDrivers;
+    greeter.enable = true;
+    # iNiR's default appearance.iconTheme; without it dock icons fall back to
+    # hicolor, which lacks "image-missing", so misses render as checkerboards
+    extraPackages = [ pkgs.whitesur-icon-theme ];
     xkb.layout = builtins.concatStringsSep "," hostVars.kbdLayouts;
     xkb.variant = hostVars.xkbVariant;
     xkb.options = hostVars.xkbOptions;
-    extraSessionCommands = ''
-      # Output names shift between ports (DisplayPort-1, DisplayPort-4, ...), so match any connected one
-      for out in $(${pkgs.xrandr}/bin/xrandr | ${pkgs.gawk}/bin/awk '/ connected/ {print $1}'); do
-        ${pkgs.xrandr}/bin/xrandr --output "$out" --mode 1920x1080 --rate 180 || true
-      done
-      ${pkgs.xset}/bin/xset s off -dpms
-      ${pkgs.feh}/bin/feh --bg-fill ${wallpaper}
-      ${pkgs.dunst}/bin/dunst &
-      ${pkgs.blueman}/bin/blueman-applet &
-      ${pkgs.haskellPackages.greenclip}/bin/greenclip daemon &
-    '';
+    mouse = {
+      accelProfile = "flat";
+      accelSpeed = 0.0;
+      naturalScroll = true;
+    };
+    shellSettings = {
+      appearance.theme = "material-black";
+    };
+    outputs = {
+      connectors = [ "DP-1" "DP-2" "DP-3" "DP-4" "HDMI-A-1" "HDMI-A-2" ];
+      mode = "1920x1080";
+    };
   };
 }

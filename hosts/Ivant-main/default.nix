@@ -7,11 +7,7 @@
     ../../modules/base
     ../../modules/base/openvpn
     ../../modules/base/docker
-    ../../modules/desktop/vxwm.nix
-    ../../modules/desktop/picom.nix
-    ../../modules/desktop/lemonbar.nix
-    ../../modules/desktop/rofi.nix
-    ../../modules/desktop/dunst.nix
+    ../../modules/desktop/niri-inir.nix
     ../../modules/desktop/kitty.nix
     ../../modules/desktop/zen-twilight
     ../../modules/desktop/neovim
@@ -64,6 +60,9 @@
     enable = true;
     settings.PasswordAuthentication = true;
   };
+
+  # Ship terminfo for kitty, alacritty, foot and others so SSH sessions from those terminals work.
+  environment.enableAllTerminfo = true;
 
   # Keep the box reachable over SSH: never suspend or hibernate
   systemd.targets = {
