@@ -23,6 +23,8 @@ let
     desktopName = "AdsPower Global";
     comment = "Anti-detect browser for multi-accounting";
     categories = [ "Network" "WebBrowser" ];
+    icon = "adspower_global";
+    startupWMClass = "adspower_global";
   };
   runtimeLibs = [
     alsa-lib at-spi2-atk at-spi2-core atk cairo cups dbus expat
@@ -90,6 +92,7 @@ stdenv.mkDerivation {
     makeWrapper "$out/opt/AdsPower Global/adspower_global" $out/bin/adspower
 
     install -Dm644 -t $out/share/applications ${desktopItem}/share/applications/*
+    cp -r usr/share/icons $out/share/
   '';
 
   meta = {

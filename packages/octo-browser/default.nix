@@ -57,7 +57,8 @@ stdenv.mkDerivation {
 
     wrapProgram $out/libexec/octo-browser/octo-browser \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
-      --set LIBGL_DRIVERS_PATH /run/opengl-driver/lib/dri
+      --set LIBGL_DRIVERS_PATH /run/opengl-driver/lib/dri \
+      --set QT_QPA_PLATFORM xcb
 
     makeWrapper $out/libexec/octo-browser/octo-browser $out/bin/octo-browser
 
