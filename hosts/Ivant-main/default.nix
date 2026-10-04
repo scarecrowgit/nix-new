@@ -71,6 +71,7 @@
     hibernate.enable = false;
     hybrid-sleep.enable = false;
   };
+  services.logind.settings.Login.HandlePowerKey = "poweroff";
 
   services.tailscale = lib.mkIf (hostVars.tailscale or false) {
     enable = true;

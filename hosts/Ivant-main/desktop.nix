@@ -40,6 +40,10 @@
       accelSpeed = 0.0;
       naturalScroll = true;
     };
+    focusFollowsMouse.enable = true;
+    # niri's power-key handler requests suspend, which is masked on this host
+    # (see default.nix), so the button did nothing. Let logind power off instead.
+    disablePowerKeyHandling = true;
     shellSettings = {
       appearance.theme = "material-black";
     };
