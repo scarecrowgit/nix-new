@@ -15,6 +15,7 @@ in
           autosuggestion.enable = false;
           syntaxHighlighting.enable = false;
           enableCompletion = false;
+          defaultKeymap = "viins";
           history.size = 100000;
           history.path = "${config.xdg.dataHome}/zsh/history";
           dotDir = "${config.xdg.configHome}/zsh";
@@ -56,6 +57,38 @@ in
             }
             zle -N sudo-command-line
             bindkey '\e\e' sudo-command-line
+
+            # talosctl guard: machine config changes only with --mode=try (auto-rollback)
+            # or --dry-run. 2026-10-01 a --mode=no-reboot network patch took
+            # talos-worker02 fully offline and it had to be reinstalled.
+            talosctl() {
+              local sub="" a
+              for a in "$@"; do
+                case "$a" in
+                  patch|apply-config|apply|edit) sub=$a; break ;;
+                esac
+              done
+              if [[ -n $sub && " $* " != *" --mode=try "* && " $* " != *" --mode try "* \
+                    && " $* " != *" -m try "* && " $* " != *" -m=try "* && " $* " != *" --dry-run "* ]]; then
+                print -u2 "talosctl $sub without --mode=try: no auto-rollback if the node loses network (worker02, 2026-10-01)."
+                print -u2 "Prefer: talosctl ... $sub ... --mode=try --timeout 2m"
+                read -q "?Run anyway? [y/N] " || { print -u2; return 1 }
+                print -u2
+              fi
+              command talosctl "$@"
+            }
+
+            # vi-backward-delete-char/kill-word stop at line starts and at the
+            # insert-mode entry point; use the unrestricted widgets instead
+            bindkey -M viins '^?' backward-delete-char
+            bindkey -M viins '^H' backward-delete-char
+            bindkey -M viins '^W' backward-kill-word
+            # 0.1s: Esc enters normal mode quickly, but a fast Esc Esc still hits sudo-command-line
+            KEYTIMEOUT=10
+
+            autoload -Uz edit-command-line
+            zle -N edit-command-line
+            bindkey -M vicmd v edit-command-line
 
             bindkey '^a' beginning-of-line
             bindkey '^e' end-of-line
