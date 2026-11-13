@@ -1,20 +1,26 @@
-{ ... }:
+{ lib, pkgs, ... }:
 let
-  # Static Ash palette. `rice theme apply` may later write a different one; the shell
-  # team points STARSHIP_CONFIG at a merged file for that (not done here on purpose).
+  # Static Ash palette, same names and values as the `[palettes.rice]` table that
+  # `rice theme apply` generates (ARCHITECTURE.md section 8: generated/starship-palette.toml).
+  # The prompt format below only uses these names, so either table works.
   palette = {
-    primary = "#E0A458";
-    secondary = "#C2BEB4";
-    tertiary = "#96938B";
-    foreground = "#DAD7CF";
-    background = "#1B1B19";
-    red = "#E07A62";
-    green = "#9DBF86";
-    yellow = "#E6C25A";
-    blue = "#8DB0D6";
-    magenta = "#B79AC4";
-    cyan = "#86BFB5";
-    white = "#DAD7CF";
+    bg = "#111110";
+    surface = "#161615";
+    surface_2 = "#1B1B19";
+    line = "#2A2A27";
+    frame = "#2A2A27";
+    fg = "#DAD7CF";
+    fg_muted = "#96938B";
+    accent = "#E0A458";
+    on_accent = "#161615";
+    ok = "#9DBF86";
+    warn = "#E6C25A";
+    err = "#E07A62";
+    info = "#8DB0D6";
+    syn_keyword = "#E0A458";
+    syn_string = "#C2BEB4";
+    syn_number = "#DAD7CF";
+    syn_comment = "#8A877F";
   };
 
   settings = {
@@ -22,29 +28,29 @@ let
     command_timeout = 500;
     palette = "rice";
     format = ''
-      [┌───────────────────────────────────────────────────>](bold primary)
-      [│](bold primary)$directory$git_branch$git_status$python$kubernetes$rust$golang$docker_context$nix_shell
-      [└─>](bold primary) '';
+      [┌───────────────────────────────────────────────────>](bold accent)
+      [│](bold accent)$directory$git_branch$git_status$python$kubernetes$rust$golang$docker_context$nix_shell
+      [└─>](bold accent) '';
     character = {
-      success_symbol = "[➜](bold primary)";
-      error_symbol = "[✗](bold red)";
+      success_symbol = "[➜](bold accent)";
+      error_symbol = "[✗](bold err)";
     };
     directory = {
       truncation_length = 3;
       truncate_to_repo = true;
       format = "[$path]($style)[$read_only]($read_only_style) ";
-      style = "bold foreground";
+      style = "bold fg";
       read_only = " 🔒";
       truncation_symbol = "…/";
     };
     git_branch = {
       symbol = "🌱 ";
       format = "on [$symbol$branch]($style) ";
-      style = "bold primary";
+      style = "bold accent";
     };
     git_status = {
       format = ''([\[$all_status$ahead_behind\]]($style) )'';
-      style = "bold yellow";
+      style = "bold warn";
       conflicted = "🏳";
       ahead = "⇡\${count}";
       behind = "⇣\${count}";
@@ -52,58 +58,74 @@ let
       untracked = "🤷";
       stashed = "📦";
       modified = "📝";
-      staged = ''[++\($count\)](green)'';
+      staged = ''[++\($count\)](ok)'';
       renamed = "👅";
       deleted = "🗑";
     };
     python = {
       symbol = "🐍 ";
       format = ''via [$\{symbol}$\{pyenv_prefix}($\{version} )(\($virtualenv\) )]($style)'';
-      style = "bold yellow";
+      style = "bold warn";
       pyenv_version_name = false;
     };
     nodejs.disabled = true;
     kubernetes = {
       symbol = "☸ ";
       format = ''via [$symbol$context( \($namespace\))]($style) '';
-      style = "bold blue";
+      style = "bold info";
       disabled = false;
     };
     rust = {
       symbol = "🦀 ";
       format = "via [$symbol($version )]($style)";
-      style = "bold yellow";
+      style = "bold warn";
     };
     golang = {
       symbol = "🐹 ";
       format = "via [$symbol($version )]($style)";
-      style = "bold cyan";
+      style = "bold info";
     };
     docker_context = {
       symbol = "🐳 ";
       format = "via [$symbol$context]($style) ";
-      style = "bold blue";
+      style = "bold info";
       only_with_files = true;
     };
     cmd_duration = {
       min_time = 500;
       format = "took [$duration]($style) ";
-      style = "bold yellow";
+      style = "bold warn";
     };
     nix_shell = {
       symbol = "❄️ ";
       format = "[$symbol]($style)";
-      style = "bold blue";
+      style = "bold info";
     };
   };
+
+  tomlFormat = pkgs.formats.toml { };
 in
 {
+  # The prompt settings without the palette: `rice theme apply` appends the generated
+  # palette to this file and writes the result to generated/starship.toml, which the
+  # zsh init below selects through STARSHIP_CONFIG when it exists.
+  environment.etc."rice/starship-base.toml".source = tomlFormat.generate "starship-base.toml" settings;
+
   home-manager.sharedModules = [
     (_: {
       programs.starship = {
         enable = true;
+        # Static fallback: base settings plus the Ash palette.
         settings = settings // { palettes.rice = palette; };
       };
+
+      # Evaluated once per shell start, not a prompt hook: starship re-reads the file
+      # on every prompt, so later `rice theme apply` runs show up in running shells too.
+      programs.zsh.initContent = lib.mkOrder 500 ''
+        _rice_starship="''${RICE_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/rice}/generated/starship.toml"
+        [[ -r $_rice_starship ]] && export STARSHIP_CONFIG=$_rice_starship
+        unset _rice_starship
+      '';
     })
   ];
 }

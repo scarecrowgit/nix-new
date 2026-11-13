@@ -167,5 +167,12 @@ for i, c in ipairs(term) do
   vim.g["terminal_color_" .. (i - 1)] = c
 end
 
--- Per-theme overrides written by `rice theme apply` (optional).
-pcall(dofile, vim.fn.expand("~/.config/rice/generated/nvim-colors.lua"))
+-- Per-theme palette written by `rice theme apply`: generated/nvim.lua is a module whose
+-- apply() sets the highlight groups (ARCHITECTURE.md section 8). $RICE_STATE_DIR
+-- overrides the whole state directory; the file is optional (Ash above is the default).
+local state = vim.env.RICE_STATE_DIR
+  or ((vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state")) .. "/rice")
+local ok, generated = pcall(dofile, state .. "/generated/nvim.lua")
+if ok and type(generated) == "table" and type(generated.apply) == "function" then
+  pcall(generated.apply)
+end

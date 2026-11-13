@@ -1,5 +1,5 @@
 -- Ash tokens. `rice theme apply` may override the colourscheme through
--- ~/.config/rice/generated/nvim-colors.lua (see colors/rice.lua).
+-- ~/.local/state/rice/generated/nvim.lua (see colors/rice.lua).
 return {
   bg = "#1B1B19",
   surface = "#161615",

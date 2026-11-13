@@ -94,6 +94,8 @@
 
       nixosModules.base = import ./modules/base;
 
+      checks.${system}.vm = import ./tests/vm.nix { inherit pkgs inputs; };
+
       nixosConfigurations = lib.genAttrs hostNames mkHost;
     };
 }

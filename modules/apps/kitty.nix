@@ -8,7 +8,7 @@
   environment.sessionVariables.KITTY_CONFIG_DIRECTORY = "/etc/kitty";
 
   environment.etc."kitty/kitty.conf".text = ''
-    # Managed by nix-new. Colours: Ash, then ~/.config/rice/generated/kitty-theme.conf.
+    # Managed by nix-new. Colours: Ash, then ~/.local/state/rice/generated/kitty.conf.
     font_family      JetBrainsMono Nerd Font
     font_size        11.0
 
@@ -86,6 +86,6 @@
 
     # Written by `rice theme apply` (kitty only logs a missing include); the CLI
     # live-reloads kitty with SIGUSR1 afterwards.
-    include ~/.config/rice/generated/kitty-theme.conf
+    include ~/.local/state/rice/generated/kitty.conf
   '';
 }

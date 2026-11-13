@@ -4,8 +4,7 @@
   rice = {
     enable = true;
     theme = "ash";
-    # Flip to true once `nix build .#rice` succeeds (the Rust workspace may not build yet).
-    shell.enable = false;
+    shell.enable = true;
 
     input = {
       xkb = {
@@ -25,6 +24,14 @@
       name = "Bibata-Modern-Ice";
       size = 24;
     };
+
+    # After terminal, browser and file manager (derived from `apps` below).
+    dock.pinned = [
+      "obsidian.desktop"
+      "thunderbird.desktop"
+      "discord.desktop"
+      "spotify.desktop"
+    ];
 
     apps = {
       terminal = hostVars.terminal;

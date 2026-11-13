@@ -1,6 +1,6 @@
 return {
   -- Local Ash colourscheme (colors/rice.lua, palette in lua/rice/palette.lua). Loads
-  -- ~/.config/rice/generated/nvim-colors.lua on top of it when `rice theme apply` made one.
+  -- ~/.local/state/rice/generated/nvim.lua on top of it when `rice theme apply` made one.
   {
     "rice-theme",
     dir = vim.fn.stdpath("config") .. "/lua/rice",
