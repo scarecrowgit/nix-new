@@ -20,7 +20,7 @@ writeShellApplication {
       --column="Action:" \
       "Super a / space / p"   "Application launcher (rofi drun)" \
       "Super v"               "Clipboard history" \
-      "Super e"               "File manager (thunar)" \
+      "Super e"               "File manager (fm)"     \
       "Super Return"          "Launch terminal (kitty)" \
       "Super t"               "Launch browser (firefox)" \
       "Super Shift Return"    "Launch terminal (kitty)" \

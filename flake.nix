@@ -26,6 +26,11 @@
       url = "github:snowarch/iNiR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Official Claude Desktop Linux beta (.deb), repackaged for Nix
+    claude-desktop = {
+      url = "github:poeck/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
@@ -61,6 +66,9 @@
           octo-browser = pkgs.callPackage ./packages/octo-browser { };
           dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
           adspower = pkgs.callPackage ./packages/adspower { };
+          flclashx = pkgs.callPackage ./packages/flclashx { };
+          learnharness = pkgs.callPackage ./packages/learnharness { };
+          multica = pkgs.callPackage ./packages/multica { };
           generate-hardware-config = pkgs.writeShellApplication {
             name = "generate-hardware-config";
             runtimeInputs = [ pkgs.nixos-install-tools pkgs.coreutils ];

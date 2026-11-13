@@ -91,5 +91,11 @@ in
     octo-browser
     dolphin-anty
     adspower
+
+    # Learning harness (AppImage, built from ./packages)
+    learnharness
+
+    # Multica desktop client for AI coding agents (AppImage, built from ./packages)
+    multica
   ]);
 }
