@@ -38,6 +38,21 @@
     },
     "crane": {
       "locked": {
+        "lastModified": 1793836618,
+        "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "79fd63528501446749c09f08cad486a58c7d173e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "crane_2": {
+      "locked": {
         "lastModified": 1789760033,
         "narHash": "sha256-jtT4yxZpR8seYnlCMMWSSPlFN92zO6ICuZ8pJrmi86k=",
         "owner": "ipetkov",
@@ -67,6 +82,22 @@
         "type": "github"
       }
     },
+    "fm-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794579957,
+        "narHash": "sha256-Z9gXiDtJge5SUZisfRN6+1z8G+YEk1t+8EISy73HBxg=",
+        "ref": "refs/heads/main",
+        "rev": "a7de8a5963405d29292ba1d00189369764945814",
+        "revCount": 24,
+        "type": "git",
+        "url": "file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -87,29 +118,9 @@
         "type": "github"
       }
     },
-    "inir": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1789849958,
-        "narHash": "sha256-Zu4FrR/vn+Pq81hLkR5n3XXt+ja7m0my6ml+4IJotn4=",
-        "owner": "snowarch",
-        "repo": "iNiR",
-        "rev": "9574fa424c0d1008e927454e933a7fbe292f9fb2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "snowarch",
-        "repo": "iNiR",
-        "type": "github"
-      }
-    },
     "lanzaboote": {
       "inputs": {
-        "crane": "crane",
+        "crane": "crane_2",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -129,6 +140,27 @@
         "ref": "v1.2.0",
         "repo": "lanzaboote",
         "type": "github"
+      }
+    },
+    "niri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794546138,
+        "narHash": "sha256-NlfZt7tUe4GQHa29UJ59XXVR/d0qc+DweeO71HakCgM=",
+        "ref": "rice",
+        "rev": "73a04441fccc78294c3899af8f8cdd2a1e38fa33",
+        "revCount": 3061,
+        "type": "git",
+        "url": "file:///mnt/storage/projects/rice/rice-design/niri"
+      },
+      "original": {
+        "ref": "rice",
+        "type": "git",
+        "url": "file:///mnt/storage/projects/rice/rice-design/niri"
       }
     },
     "nixpkgs": {
@@ -173,9 +205,11 @@
       "inputs": {
         "betterfox": "betterfox",
         "claude-desktop": "claude-desktop",
+        "crane": "crane",
+        "fm-src": "fm-src",
         "home-manager": "home-manager",
-        "inir": "inir",
         "lanzaboote": "lanzaboote",
+        "niri": "niri",
         "nixpkgs": "nixpkgs",
         "zen-browser": "zen-browser"
       }

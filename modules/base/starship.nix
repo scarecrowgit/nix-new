@@ -1,28 +1,26 @@
-{ pkgs, ... }:
+{ ... }:
 let
-  toml = pkgs.formats.toml { };
-
-  # Colors come from iNiR's generated ~/.config/starship/ii-palette.toml
-  # ([palettes.ii]); this monochrome set is used until/unless iNiR writes it.
-  fallbackPalette = {
-    primary = "#c9b890";
-    secondary = "#B7A699";
-    tertiary = "#ACA097";
-    foreground = "#c5c3c2";
-    background = "#19120e";
-    red = "#978479";
-    green = "#AC8B7A";
-    yellow = "#CB9779";
-    blue = "#AF9789";
-    magenta = "#ACA097";
-    cyan = "#ACA097";
-    white = "#c5c3c2";
+  # Static Ash palette. `rice theme apply` may later write a different one; the shell
+  # team points STARSHIP_CONFIG at a merged file for that (not done here on purpose).
+  palette = {
+    primary = "#E0A458";
+    secondary = "#C2BEB4";
+    tertiary = "#96938B";
+    foreground = "#DAD7CF";
+    background = "#1B1B19";
+    red = "#E07A62";
+    green = "#9DBF86";
+    yellow = "#E6C25A";
+    blue = "#8DB0D6";
+    magenta = "#B79AC4";
+    cyan = "#86BFB5";
+    white = "#DAD7CF";
   };
 
   settings = {
     add_newline = true;
     command_timeout = 500;
-    palette = "ii";
+    palette = "rice";
     format = ''
       [┌───────────────────────────────────────────────────>](bold primary)
       [│](bold primary)$directory$git_branch$git_status$python$kubernetes$rust$golang$docker_context$nix_shell
@@ -98,36 +96,14 @@ let
       style = "bold blue";
     };
   };
-
-  # Starship can't include files, so interactive zsh points STARSHIP_CONFIG at a
-  # cached merge of these settings and iNiR's palette, rebuilt when either changes.
-  # ~/.config/starship.toml keeps the full config with the fallback palette.
-  baseConfig = toml.generate "starship-base.toml" settings;
-  fallbackConfig = toml.generate "starship-palette-fallback.toml" { palettes.ii = fallbackPalette; };
 in
 {
   home-manager.sharedModules = [
     (_: {
       programs.starship = {
         enable = true;
-        settings = settings // { palettes.ii = fallbackPalette; };
+        settings = settings // { palettes.rice = palette; };
       };
-
-      programs.zsh.initContent = ''
-        export STARSHIP_CONFIG="''${XDG_CACHE_HOME:-$HOME/.cache}/starship/inir.toml"
-        _inir_starship_sync() {
-          local base=${baseConfig} pal=$HOME/.config/starship/ii-palette.toml first=""
-          [[ -f $pal ]] || pal=${fallbackConfig}
-          [[ -f $STARSHIP_CONFIG ]] && read -r first < $STARSHIP_CONFIG
-          [[ $first == "# $base" && $STARSHIP_CONFIG -nt $pal ]] && return
-          mkdir -p ''${STARSHIP_CONFIG:h}
-          print -r -- "# $base"$'\n'"$(<$base)"$'\n\n'"$(<$pal)" > $STARSHIP_CONFIG.tmp \
-            && mv -f $STARSHIP_CONFIG.tmp $STARSHIP_CONFIG
-        }
-        autoload -Uz add-zsh-hook
-        add-zsh-hook precmd _inir_starship_sync
-        _inir_starship_sync
-      '';
     })
   ];
 }

@@ -118,8 +118,8 @@ in
             setopt share_history
 
             # ---- Syntax highlight styles ----
-            # ANSI palette indices, not hex: kitty's palette comes from iNiR
-            # (current-theme.conf), so these follow theme changes live.
+            # ANSI palette indices, not hex: kitty's palette comes from the rice theme
+            # (kitty-theme.conf), so these follow theme changes live.
             typeset -A ZSH_HIGHLIGHT_STYLES
             ZSH_HIGHLIGHT_STYLES[comment]='fg=8,italic'
             ZSH_HIGHLIGHT_STYLES[alias]='fg=4'

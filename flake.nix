@@ -1,5 +1,5 @@
 {
-  description = "Minimal NixOS vxwm starter config";
+  description = "Ivant's NixOS flake: niri fork + rice shell";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -22,22 +22,35 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    inir = {
-      url = "github:snowarch/iNiR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Official Claude Desktop Linux beta (.deb), repackaged for Nix
     claude-desktop = {
       url = "github:poeck/claude-desktop-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Cargo builds with a shared dependency-artifact derivation (packages/rice)
+    crane.url = "github:ipetkov/crane";
+
+    # The niri fork (exports packages.<system>.niri). Branch `rice` currently equals
+    # upstream main (v26.04+). TODO: becomes a GitHub fork URL
+    # (github:<user>/niri/rice) once the fork is published; refresh the lock with
+    # `nix flake update niri` after every commit on the branch.
+    niri = {
+      url = "git+file:///mnt/storage/projects/rice/rice-design/niri?ref=rice";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # GPUI file manager; a plain git checkout, built by packages/fm
+    fm-src = {
+      url = "git+file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm";
+      flake = false;
     };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
     let
       lib = nixpkgs.lib;
-      systems = [ "x86_64-linux" "aarch64-linux" ];
-      forAllSystems = lib.genAttrs systems;
+      system = "x86_64-linux";
       hostNames = lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
       mkHost = name:
         let
@@ -50,52 +63,36 @@
           };
           modules = [ hostPath ];
         };
+
+      # Same overlay set the hosts use, so `nix build .#fm` and the system agree.
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = [ (import ./overlays/rice.nix inputs) ];
+      };
+
+      hasRiceLock = builtins.pathExists ./rice/Cargo.lock;
     in
     {
-      packages = forAllSystems (system:
-        let
-          pkgs = import nixpkgs {
-            inherit system;
-            config.allowUnfree = true;
-          };
-        in
-        rec {
-          vcompmgr = pkgs.callPackage ./packages/vcompmgr { };
-          vxwm = pkgs.callPackage ./packages/vxwm { };
-          default = vxwm;
-          octo-browser = pkgs.callPackage ./packages/octo-browser { };
-          dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
-          adspower = pkgs.callPackage ./packages/adspower { };
-          flclashx = pkgs.callPackage ./packages/flclashx { };
-          learnharness = pkgs.callPackage ./packages/learnharness { };
-          multica = pkgs.callPackage ./packages/multica { };
-          generate-hardware-config = pkgs.writeShellApplication {
-            name = "generate-hardware-config";
-            runtimeInputs = [ pkgs.nixos-install-tools pkgs.coreutils ];
-            text = ''
-              host_dir="''${1:-hosts/nixos}"
+      packages.${system} = {
+        niri = inputs.niri.packages.${system}.niri;
+        fm = pkgs.fm;
+        octo-browser = pkgs.callPackage ./packages/octo-browser { };
+        dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
+        adspower = pkgs.callPackage ./packages/adspower { };
+        flclashx = pkgs.callPackage ./packages/flclashx { };
+        learnharness = pkgs.callPackage ./packages/learnharness { };
+        multica = pkgs.callPackage ./packages/multica { };
+      }
+      # The workspace lands in ./rice from another agent; until it has a lockfile
+      # there is nothing to build and the attribute stays out of the flake.
+      // lib.optionalAttrs hasRiceLock { rice = pkgs.rice; };
 
-              mkdir -p "$host_dir"
-              nixos-generate-config --show-hardware-config > "$host_dir/hardware-configuration.nix"
-
-              printf 'Wrote %s\n' "$host_dir/hardware-configuration.nix"
-            '';
-          };
-        });
-
-      apps = forAllSystems (system: {
-        generate-hardware-config = {
-          type = "app";
-          program = "${self.packages.${system}.generate-hardware-config}/bin/generate-hardware-config";
-        };
-        default = self.apps.${system}.generate-hardware-config;
-      });
-
-      nixosModules = {
-        base = import ./modules/base;
-        vxwm = import ./modules/desktop/vxwm.nix;
-        hyprland = import ./modules/desktop/hyprland.nix;
+      devShells.${system} = lib.optionalAttrs (builtins.pathExists ./rice/shell.nix) {
+        default = import ./rice/shell.nix { inherit pkgs; };
       };
+
+      nixosModules.base = import ./modules/base;
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;
     };

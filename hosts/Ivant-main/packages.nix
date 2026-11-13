@@ -6,24 +6,10 @@ in
 
 {
   environment.systemPackages = with pkgs; [
-    # Browsers
-    firefox
-
     # Communication
     thunderbird
     mattermost-desktop
-    # Icon= points at the 512px PNG: by theme name the dock gets the 32px one
-    # upscaled to its 35px icon size (blurry); a file path is downscaled instead
-    (symlinkJoin {
-      name = "ayugram-desktop";
-      paths = [ ayugram-desktop ];
-      postBuild = ''
-        f=$out/share/applications/com.ayugram.desktop.desktop
-        cp --remove-destination "$(readlink -f "$f")" "$f"
-        substituteInPlace "$f" --replace-fail "Icon=com.ayugram.desktop" \
-          "Icon=${ayugram-desktop}/share/icons/hicolor/512x512/apps/com.ayugram.desktop.png"
-      '';
-    })
+    ayugram-desktop
     discord
 
     # Desktop apps
@@ -31,15 +17,6 @@ in
     morgen
     obs-studio
     spotify
-    # nixpkgs ships only the "spotify-client" icon, but the window's app-id
-    # "Spotify" doesn't match spotify.desktop, so iNiR's dock asks for "spotify"
-    (runCommand "spotify-icon-alias" { } ''
-      cd ${spotify}/share/icons/hicolor
-      for f in */apps/spotify-client.png; do
-        mkdir -p "$out/share/icons/hicolor/$(dirname "$f")"
-        ln -s "$PWD/$f" "$out/share/icons/hicolor/$(dirname "$f")/spotify.png"
-      done
-    '')
     spicetify-cli
     github-desktop
     proton-vpn

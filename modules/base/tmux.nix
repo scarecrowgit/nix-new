@@ -1,29 +1,7 @@
-{ pkgs, ... }:
+{ config, lib, ... }:
 
 let
-  # Start (or reuse) a detached tmux session running `claude remote-control` for the current
-  # directory, so the session survives closing the shell. Connect from claude.ai/code or the app.
-  claude-rc = pkgs.writeShellScriptBin "claude-rc" ''
-    set -euo pipefail
-    dir="$(pwd -P)"
-    base="''${dir##*/}"
-    name="claude-rc-''${base//[^A-Za-z0-9_-]/_}"
-    if git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-      spawn="''${CLAUDE_RC_SPAWN:-worktree}"
-    else
-      spawn="''${CLAUDE_RC_SPAWN:-same-dir}"
-    fi
-    mode="''${CLAUDE_RC_PERMISSION_MODE:-acceptEdits}"
-
-    if ${pkgs.tmux}/bin/tmux has-session -t "=$name" 2>/dev/null; then
-      echo "already running: tmux session $name"
-    else
-      ${pkgs.tmux}/bin/tmux new-session -d -s "$name" -c "$dir" \
-        "claude remote-control --name '$base' --spawn $spawn --permission-mode $mode; echo; echo \"remote-control exited (\$?)\"; exec \$SHELL"
-      echo "started tmux session $name (spawn=$spawn, permission-mode=$mode)"
-    fi
-    echo "attach: tmux attach -t $name    detach: Ctrl-b d    stop: tmux kill-session -t $name"
-  '';
+  riceShell = lib.attrByPath [ "rice" "shell" "enable" ] false config;
 in
 {
   home-manager.sharedModules = [
@@ -43,7 +21,10 @@ in
         '';
       };
 
-      home.packages = [ claude-rc ];
+      # Start (or reuse) a detached tmux session running `claude remote-control` for the
+      # current directory, so it survives closing the shell. Implemented by the rice CLI
+      # (was the bash script `claude-rc`); `rice` is on PATH only when rice.shell.enable.
+      programs.zsh.shellAliases = lib.mkIf riceShell { claude-rc = "rice claude-rc"; };
     })
   ];
 }
