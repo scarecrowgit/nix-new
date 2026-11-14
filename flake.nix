@@ -94,7 +94,11 @@
 
       nixosModules.base = import ./modules/base;
 
-      checks.${system}.vm = import ./tests/vm.nix { inherit pkgs inputs; };
+      checks.${system} = {
+        vm = import ./tests/vm.nix { inherit pkgs inputs; };
+        # The graphical greeter path; cannot pass without GPU acceleration (see tests/vm.nix).
+        vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "rice"; };
+      };
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;
     };
