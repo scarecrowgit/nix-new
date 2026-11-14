@@ -20,9 +20,6 @@
 
     outputs = hostVars.outputs;
 
-    # Room for the shell's strip header (drawn at y 10–34 over the main area).
-    layout.topStrut = 30;
-
     cursor = {
       name = "Bibata-Modern-Ice";
       size = 24;
