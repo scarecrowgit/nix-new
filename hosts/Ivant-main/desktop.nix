@@ -38,5 +38,13 @@
       browser = hostVars.browser;
       fileManager = hostVars.fileManager;
     };
+
+    # This host deliberately never blanks or sleeps (see default.nix), so the
+    # shell's idle stages stay off; lock with Super+Ctrl+Q. Night light starts
+    # off as well: turn it on from quick settings.
+    power.settings = {
+      idle.enabled = false;
+      nightlight.mode = "off";
+    };
   };
 }
