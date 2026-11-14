@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794546138,
-        "narHash": "sha256-NlfZt7tUe4GQHa29UJ59XXVR/d0qc+DweeO71HakCgM=",
+        "lastModified": 1794615122,
+        "narHash": "sha256-OSmnEJewpnGvCyK4aCjF+v0XfbF6PFt4PEdzyrgE8ZQ=",
         "ref": "rice",
-        "rev": "73a04441fccc78294c3899af8f8cdd2a1e38fa33",
-        "revCount": 3061,
+        "rev": "49cb1a317fbfe2d11357012c3a37ddcb2c92936f",
+        "revCount": 3070,
         "type": "git",
         "url": "file:///mnt/storage/projects/rice/rice-design/niri"
       },
