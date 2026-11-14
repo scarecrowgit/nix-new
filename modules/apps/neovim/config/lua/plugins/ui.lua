@@ -76,8 +76,8 @@ return {
     "nvim-lualine/lualine.nvim",
     lazy = false, -- Load immediately
     opts = function()
-      -- Ash lualine theme (lua/rice/lualine.lua)
-      local theme = require("rice.lualine")
+      -- Ash lualine theme (lua/ashd/lualine.lua)
+      local theme = require("ashd.lualine")
 
       return {
         options = {

@@ -118,7 +118,7 @@ in
             setopt share_history
 
             # ---- Syntax highlight styles ----
-            # ANSI palette indices, not hex: kitty's palette comes from the rice theme
+            # ANSI palette indices, not hex: kitty's palette comes from the ashd theme
             # (generated/kitty.conf), so these follow theme changes live.
             typeset -A ZSH_HIGHLIGHT_STYLES
             ZSH_HIGHLIGHT_STYLES[comment]='fg=8,italic'

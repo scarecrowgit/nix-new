@@ -1,5 +1,5 @@
 {
-  description = "Ivant's NixOS flake: niri fork + rice shell";
+  description = "Ivant's NixOS flake: niri fork + ashd shell";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,21 +28,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Cargo builds with a shared dependency-artifact derivation (packages/rice)
+    # Cargo builds with a shared dependency-artifact derivation (packages/ashd)
     crane.url = "github:ipetkov/crane";
 
-    # The niri fork (exports packages.<system>.niri). Branch `rice` currently equals
-    # upstream main (v26.04+). TODO: becomes a GitHub fork URL
-    # (github:<user>/niri/rice) once the fork is published; refresh the lock with
-    # `nix flake update niri` after every commit on the branch.
+    # The niri fork (exports packages.<system>.niri): canvas mode, hidden workspaces,
+    # title strips, view IPC — see ASHD-FORK.md there. Refresh the lock with
+    # `nix flake update niri` after every commit on its `ashd` branch. To build
+    # against a local checkout instead: --override-input niri git+file:///path/to/niri
     niri = {
-      url = "git+file:///mnt/storage/projects/rice/rice-design/niri?ref=rice";
+      url = "github:scarecrowgit/niri/ashd";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # GPUI file manager; a plain git checkout, built by packages/fm
+    # GPUI file manager, built by packages/fm
     fm-src = {
-      url = "git+file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm";
+      url = "github:scarecrowgit/fm";
       flake = false;
     };
   };
@@ -68,10 +68,10 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
-        overlays = [ (import ./overlays/rice.nix inputs) ];
+        overlays = [ (import ./overlays/ashd.nix inputs) ];
       };
 
-      hasRiceLock = builtins.pathExists ./rice/Cargo.lock;
+      hasAshdLock = builtins.pathExists ./ashd/Cargo.lock;
     in
     {
       packages.${system} = {
@@ -84,12 +84,12 @@
         learnharness = pkgs.callPackage ./packages/learnharness { };
         multica = pkgs.callPackage ./packages/multica { };
       }
-      # The workspace lands in ./rice from another agent; until it has a lockfile
+      # The workspace lands in ./ashd from another agent; until it has a lockfile
       # there is nothing to build and the attribute stays out of the flake.
-      // lib.optionalAttrs hasRiceLock { rice = pkgs.rice; };
+      // lib.optionalAttrs hasAshdLock { ashd = pkgs.ashd; };
 
-      devShells.${system} = lib.optionalAttrs (builtins.pathExists ./rice/shell.nix) {
-        default = import ./rice/shell.nix { inherit pkgs; };
+      devShells.${system} = lib.optionalAttrs (builtins.pathExists ./ashd/shell.nix) {
+        default = import ./ashd/shell.nix { inherit pkgs; };
       };
 
       nixosModules.base = import ./modules/base;
@@ -97,7 +97,7 @@
       checks.${system} = {
         vm = import ./tests/vm.nix { inherit pkgs inputs; };
         # The graphical greeter path; cannot pass without GPU acceleration (see tests/vm.nix).
-        vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "rice"; };
+        vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "ashd"; };
       };
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;

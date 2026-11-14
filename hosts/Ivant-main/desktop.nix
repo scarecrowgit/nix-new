@@ -1,7 +1,7 @@
 { hostVars, ... }:
 
 {
-  rice = {
+  ashd = {
     enable = true;
     theme = "ash";
     shell.enable = true;
@@ -22,8 +22,8 @@
 
     # The graphical login screen (the module default is the text tuigreet). If it ever
     # fails to appear, log in on another console (Ctrl+Alt+F2) and set this back to
-    # "tuigreet"; `journalctl -t rice-greeter` says what it did.
-    greeter.kind = "rice";
+    # "tuigreet"; `journalctl -t ashd-greeter` says what it did.
+    greeter.kind = "ashd";
 
     cursor = {
       name = "Bibata-Modern-Ice";

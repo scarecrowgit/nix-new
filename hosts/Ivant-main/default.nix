@@ -19,7 +19,7 @@
   # Bump Discord past the stale version pinned in nixpkgs (see overlays/discord.nix)
   nixpkgs.overlays = [
     (import ../../overlays/discord.nix)
-    (import ../../overlays/rice.nix inputs)
+    (import ../../overlays/ashd.nix inputs)
   ];
 
   networking.hostName = hostVars.hostName;

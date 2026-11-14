@@ -8,7 +8,7 @@ return {
         color_icons = false,
         default = true,
         override = {
-          default_icon = { icon = "", color = require("rice.palette").accent, name = "Default" },
+          default_icon = { icon = "", color = require("ashd.palette").accent, name = "Default" },
         },
       }
     end,

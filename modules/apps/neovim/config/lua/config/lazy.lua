@@ -24,7 +24,7 @@ require("lazy").setup({
     lazy = true, -- Plugins lazy-load by default (can override per-plugin)
     version = false, -- always use the latest git commit
   },
-  install = { colorscheme = { "rice", "ghostty", "tokyonight" } },
+  install = { colorscheme = { "ashd", "ghostty", "tokyonight" } },
   checker = {
     enabled = true, -- check for plugin updates periodically
     notify = false, -- don't notify on update

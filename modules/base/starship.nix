@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 let
-  # Static Ash palette, same names and values as the `[palettes.rice]` table that
-  # `rice theme apply` generates (ARCHITECTURE.md section 8: generated/starship-palette.toml).
+  # Static Ash palette, same names and values as the `[palettes.ashd]` table that
+  # `ashd theme apply` generates (ARCHITECTURE.md section 8: generated/starship-palette.toml).
   # The prompt format below only uses these names, so either table works.
   palette = {
     bg = "#111110";
@@ -26,7 +26,7 @@ let
   settings = {
     add_newline = true;
     command_timeout = 500;
-    palette = "rice";
+    palette = "ashd";
     format = ''
       [┌───────────────────────────────────────────────────>](bold accent)
       [│](bold accent)$directory$git_branch$git_status$python$kubernetes$rust$golang$docker_context$nix_shell
@@ -106,25 +106,25 @@ let
   tomlFormat = pkgs.formats.toml { };
 in
 {
-  # The prompt settings without the palette: `rice theme apply` appends the generated
+  # The prompt settings without the palette: `ashd theme apply` appends the generated
   # palette to this file and writes the result to generated/starship.toml, which the
   # zsh init below selects through STARSHIP_CONFIG when it exists.
-  environment.etc."rice/starship-base.toml".source = tomlFormat.generate "starship-base.toml" settings;
+  environment.etc."ashd/starship-base.toml".source = tomlFormat.generate "starship-base.toml" settings;
 
   home-manager.sharedModules = [
     (_: {
       programs.starship = {
         enable = true;
         # Static fallback: base settings plus the Ash palette.
-        settings = settings // { palettes.rice = palette; };
+        settings = settings // { palettes.ashd = palette; };
       };
 
       # Evaluated once per shell start, not a prompt hook: starship re-reads the file
-      # on every prompt, so later `rice theme apply` runs show up in running shells too.
+      # on every prompt, so later `ashd theme apply` runs show up in running shells too.
       programs.zsh.initContent = lib.mkOrder 500 ''
-        _rice_starship="''${RICE_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/rice}/generated/starship.toml"
-        [[ -r $_rice_starship ]] && export STARSHIP_CONFIG=$_rice_starship
-        unset _rice_starship
+        _ashd_starship="''${ASHD_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/ashd}/generated/starship.toml"
+        [[ -r $_ashd_starship ]] && export STARSHIP_CONFIG=$_ashd_starship
+        unset _ashd_starship
       '';
     })
   ];

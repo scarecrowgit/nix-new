@@ -87,15 +87,15 @@
       "locked": {
         "lastModified": 1794579957,
         "narHash": "sha256-Z9gXiDtJge5SUZisfRN6+1z8G+YEk1t+8EISy73HBxg=",
-        "ref": "refs/heads/main",
+        "owner": "scarecrowgit",
+        "repo": "fm",
         "rev": "a7de8a5963405d29292ba1d00189369764945814",
-        "revCount": 24,
-        "type": "git",
-        "url": "file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "file:///mnt/storage/projects/rice/ash-fm/fm-handoff/fm"
+        "owner": "scarecrowgit",
+        "repo": "fm",
+        "type": "github"
       }
     },
     "home-manager": {
@@ -149,18 +149,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1794636404,
-        "narHash": "sha256-k1jYnuks15tPO7Otntfv3BX3PYsBqYtrbBbLcImItp8=",
-        "ref": "rice",
-        "rev": "6f311d7b56d2d251a2fd66a59c8d75cb59098ce6",
-        "revCount": 3080,
-        "type": "git",
-        "url": "file:///mnt/storage/projects/rice/rice-design/niri"
+        "lastModified": 1794663183,
+        "narHash": "sha256-yM0z1xCGI9IxtGjqAtflKJezt1XvL5zAxDj4Zkq/d20=",
+        "owner": "scarecrowgit",
+        "repo": "niri",
+        "rev": "836100bdc8bb53142a6dc3ac0336cb9451c0fd72",
+        "type": "github"
       },
       "original": {
-        "ref": "rice",
-        "type": "git",
-        "url": "file:///mnt/storage/projects/rice/rice-design/niri"
+        "owner": "scarecrowgit",
+        "ref": "ashd",
+        "repo": "niri",
+        "type": "github"
       }
     },
     "nixpkgs": {

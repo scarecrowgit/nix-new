@@ -2,13 +2,13 @@
 
 {
   # Declarative kitty config system-wide without home-manager. Static Ash palette;
-  # `rice theme apply` can override it through the include at the end.
+  # `ashd theme apply` can override it through the include at the end.
   # KITTY_CONFIG_DIRECTORY makes kitty always load /etc/kitty/kitty.conf and
   # skip the ~/.config search, so it overrides any stale leftover dotfiles.
   environment.sessionVariables.KITTY_CONFIG_DIRECTORY = "/etc/kitty";
 
   environment.etc."kitty/kitty.conf".text = ''
-    # Managed by nix-new. Colours: Ash, then ~/.local/state/rice/generated/kitty.conf.
+    # Managed by nix-new. Colours: Ash, then ~/.local/state/ashd/generated/kitty.conf.
     font_family      JetBrainsMono Nerd Font
     font_size        11.0
 
@@ -84,8 +84,8 @@
     map ctrl+t launch --cwd=current --type=overlay tmux-sessionizer
     map ctrl+y paste_from_clipboard
 
-    # Written by `rice theme apply` (kitty only logs a missing include); the CLI
+    # Written by `ashd theme apply` (kitty only logs a missing include); the CLI
     # live-reloads kitty with SIGUSR1 afterwards.
-    include ~/.local/state/rice/generated/kitty.conf
+    include ~/.local/state/ashd/generated/kitty.conf
   '';
 }
