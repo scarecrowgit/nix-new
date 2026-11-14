@@ -12,7 +12,10 @@
   fileManager = "fm";
   # Connector -> mode. One 1920x1080@180 monitor on DP-2.
   outputs = {
-    "DP-2" = { mode = "1920x1080@180"; };
+    # No refresh rate on purpose: niri then takes the highest one for this resolution
+    # (180.003 Hz here). A rate must match a mode exactly, and "@180" matches nothing,
+    # which silently falls back to the preferred 60 Hz mode.
+    "DP-2" = { mode = "1920x1080"; };
   };
   tailscale = true;
 }

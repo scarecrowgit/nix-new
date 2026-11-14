@@ -20,6 +20,11 @@
 
     outputs = hostVars.outputs;
 
+    # The graphical login screen (the module default is the text tuigreet). If it ever
+    # fails to appear, log in on another console (Ctrl+Alt+F2) and set this back to
+    # "tuigreet"; `journalctl -t rice-greeter` says what it did.
+    greeter.kind = "rice";
+
     cursor = {
       name = "Bibata-Modern-Ice";
       size = 24;
