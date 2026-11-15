@@ -77,6 +77,7 @@
       packages.${system} = {
         niri = inputs.niri.packages.${system}.niri;
         fm = pkgs.fm;
+        ashd-cursors = pkgs.ashd-cursors;
         octo-browser = pkgs.callPackage ./packages/octo-browser { };
         dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
         adspower = pkgs.callPackage ./packages/adspower { };
