@@ -15,5 +15,11 @@
       };
       # 4.x native binding links libpipewire (not in the flake's 2.x dep list)
       buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.pipewire ];
+      # Chromium doesn't recognise XDG_CURRENT_DESKTOP=niri and falls back to
+      # basic_text; the app then refuses to persist OAuth tokens, so every
+      # restart (e.g. session logout) signs you out. Point it at gnome-keyring.
+      preFixup = (old.preFixup or "") + ''
+        gappsWrapperArgs+=(--add-flags "--password-store=gnome-libsecret")
+      '';
     });
 }
