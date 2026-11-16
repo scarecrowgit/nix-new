@@ -9,7 +9,7 @@
   xkbOptions = "grp:ctrl_space_toggle";
   terminal = "kitty";
   browser = "zen-twilight";
-  fileManager = "fm";
+  fileManager = "ashd-fm";
   # Connector -> mode. One 1920x1080@180 monitor on DP-2.
   outputs = {
     # No refresh rate on purpose: niri then takes the highest one for this resolution

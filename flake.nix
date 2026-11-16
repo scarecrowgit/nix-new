@@ -40,9 +40,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # GPUI file manager, built by packages/fm
+    # GPUI file manager (ashd-fm), built by packages/fm
     fm-src = {
-      url = "github:scarecrowgit/fm";
+      url = "github:scarecrowgit/ashd-fm";
       flake = false;
     };
   };
