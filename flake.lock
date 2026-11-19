@@ -85,11 +85,11 @@
     "fm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1794856429,
-        "narHash": "sha256-Ib8N0fgxRN+RdF+phwBea/5BD7eBPq2jqhEb69X86v0=",
+        "lastModified": 1795103509,
+        "narHash": "sha256-aG2OeCV9qu6/WGhzqb90VGU30k5dkPCMY8jxM8nNPYU=",
         "owner": "scarecrowgit",
         "repo": "ashd-fm",
-        "rev": "0ddb19d88257e009d6be708bd3f006cfac23f473",
+        "rev": "e563bbdabfa883295e22085c3aaa0bb8c586104b",
         "type": "github"
       },
       "original": {
