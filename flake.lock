@@ -85,11 +85,11 @@
     "fm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795103509,
-        "narHash": "sha256-aG2OeCV9qu6/WGhzqb90VGU30k5dkPCMY8jxM8nNPYU=",
+        "lastModified": 1795341918,
+        "narHash": "sha256-8lnS/Q/fUKuTciSmc+f98ZBOFBUj5ZRSKuzSEu6os6A=",
         "owner": "scarecrowgit",
         "repo": "ashd-fm",
-        "rev": "e563bbdabfa883295e22085c3aaa0bb8c586104b",
+        "rev": "4a4080424963bdf4f04afbffe6ec44e8b506ea4c",
         "type": "github"
       },
       "original": {
@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795108616,
-        "narHash": "sha256-t7rpavINPTBjQYt54niqH2Di9YN1pT9e/0O/5XTVV9w=",
+        "lastModified": 1795292420,
+        "narHash": "sha256-BgyIzzi9MqpLNf2jRAr3NpvqJ72FrqAc9XPJ2cjXDJk=",
         "owner": "scarecrowgit",
         "repo": "niri",
-        "rev": "2a52e415ed954b290ffdbc9f66cddc91098392fb",
+        "rev": "e462f5c902d75f3248f4f8a50967820a421e6061",
         "type": "github"
       },
       "original": {
@@ -211,7 +211,24 @@
         "lanzaboote": "lanzaboote",
         "niri": "niri",
         "nixpkgs": "nixpkgs",
+        "runpod-cli-src": "runpod-cli-src",
         "zen-browser": "zen-browser"
+      }
+    },
+    "runpod-cli-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795195506,
+        "narHash": "sha256-ZBT58TpXKURsoWOA7rj7F7n12i11Dj+J1ymD4oTqC5E=",
+        "ref": "refs/heads/main",
+        "rev": "0481dbdbcdd0612fbdc03333c5fb77e6ee8678b0",
+        "revCount": 4,
+        "type": "git",
+        "url": "file:///mnt/storage/worktrees/runpod-cli/runpod-cli"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///mnt/storage/worktrees/runpod-cli/runpod-cli"
       }
     },
     "rust-overlay": {
