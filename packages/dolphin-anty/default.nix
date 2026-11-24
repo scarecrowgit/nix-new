@@ -5,7 +5,9 @@ let
   version = "latest";
   src = fetchurl {
     url = "https://app.dolphin-anty-mirror3.net/anty-app/dolphin-anty-linux-x86_64-latest.AppImage";
-    hash = "sha256-zCr8JAMOjv+Qo+KsZGu24HojWSn3mganColVfkiseeM=";
+    # 2026.328.83913 — the URL is mutable; when the app shows a blank window
+    # after login, upstream moved on: compare latest-linux.yml and re-prefetch.
+    hash = "sha256-Vr01FmRxLenYHDaqP1BlShnHCXWvx/J7SHsdo9mAb94=";
   };
   appimageContents = appimageTools.extractType2 { inherit pname version src; };
 in
