@@ -84,6 +84,8 @@
         flclashx = pkgs.callPackage ./packages/flclashx { };
         learnharness = pkgs.callPackage ./packages/learnharness { };
         multica = pkgs.callPackage ./packages/multica { };
+        jcode = pkgs.callPackage ./packages/jcode { };
+        jcode-desktop = pkgs.callPackage ./packages/jcode-desktop { };
       }
       # The workspace lands in ./ashd from another agent; until it has a lockfile
       # there is nothing to build and the attribute stays out of the flake.

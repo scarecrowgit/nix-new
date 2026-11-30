@@ -74,5 +74,9 @@ in
 
     # Multica desktop client for AI coding agents (AppImage, built from ./packages)
     multica
+
+    # jcode coding agent: CLI + desktop client (release binaries, built from ./packages)
+    jcode
+    jcode-desktop
   ]);
 }
