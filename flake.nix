@@ -86,6 +86,7 @@
         multica = pkgs.callPackage ./packages/multica { };
         jcode = pkgs.callPackage ./packages/jcode { };
         jcode-desktop = pkgs.callPackage ./packages/jcode-desktop { };
+        browser-agent-bridge = pkgs.callPackage ./packages/browser-agent-bridge { };
       }
       # The workspace lands in ./ashd from another agent; until it has a lockfile
       # there is nothing to build and the attribute stays out of the flake.
