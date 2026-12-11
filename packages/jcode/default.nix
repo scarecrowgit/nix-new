@@ -2,12 +2,12 @@
 
 stdenv.mkDerivation rec {
   pname = "jcode";
-  version = "1.1.8";
+  version = "1.2.4";
 
   # Official release build; the hash matches the release's SHA256SUMS.
   src = fetchurl {
     url = "https://github.com/1jehuang/jcode/releases/download/v${version}/jcode-linux-x86_64.tar.gz";
-    hash = "sha256-zCfdsghnvfKlFIQFPEc2Mpr6iQ2ybNE+0Re3pyWa+5Y=";
+    hash = "sha256-IkHoimryIK1buDe3r5AkxZ2W+YPU9f/OynpTLEsWdck=";
   };
 
   sourceRoot = ".";

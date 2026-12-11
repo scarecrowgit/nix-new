@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "am-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796994584,
+        "narHash": "sha256-VNzAVz4hPaoHLtjB67EjLTSCakfGebFC3MJuMDa+8Ro=",
+        "owner": "scarecrowgit",
+        "repo": "ashd-am",
+        "rev": "95d047c408825301ceaba485b055f04d2b91c8b0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "scarecrowgit",
+        "repo": "ashd-am",
+        "type": "github"
+      }
+    },
     "betterfox": {
       "flake": false,
       "locked": {
@@ -118,6 +134,38 @@
         "type": "github"
       }
     },
+    "jcode-desktop-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796774470,
+        "narHash": "sha256-bxDi9p+tmM3FGCvXi75vnseTEGPFbm8eeh6LiNcJYzU=",
+        "owner": "1jehuang",
+        "repo": "jcode-desktop",
+        "rev": "af902bc219884b6858eb5c95a56084ed3799061f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "1jehuang",
+        "repo": "jcode-desktop",
+        "type": "github"
+      }
+    },
+    "jcode-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796902575,
+        "narHash": "sha256-qkN8TguL5q7zzZfP1cNnp80bOxfxCP0GZog8gG4pQck=",
+        "owner": "1jehuang",
+        "repo": "jcode",
+        "rev": "90fbb4625560ce8610c5ca83ccc31b158c9b123f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "1jehuang",
+        "repo": "jcode",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane_2",
@@ -149,11 +197,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795292420,
-        "narHash": "sha256-BgyIzzi9MqpLNf2jRAr3NpvqJ72FrqAc9XPJ2cjXDJk=",
+        "lastModified": 1796993293,
+        "narHash": "sha256-g4IZbwT5ExckCJhllYctfYgqBtYniPj97w0jc1jH44o=",
         "owner": "scarecrowgit",
         "repo": "niri",
-        "rev": "e462f5c902d75f3248f4f8a50967820a421e6061",
+        "rev": "e597cbc32ce82973521a35c0947d8ec6ba018c30",
         "type": "github"
       },
       "original": {
@@ -201,16 +249,36 @@
         "type": "github"
       }
     },
+    "relax-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796765618,
+        "narHash": "sha256-ePlD5cQh7lagxyVoFhykX4kpsNMUMkMxWEOEyE084Yo=",
+        "owner": "makepad",
+        "repo": "relax",
+        "rev": "044548143c2c52f8a9b96765ab65a630052bb6fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "makepad",
+        "repo": "relax",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "am-src": "am-src",
         "betterfox": "betterfox",
         "claude-desktop": "claude-desktop",
         "crane": "crane",
         "fm-src": "fm-src",
         "home-manager": "home-manager",
+        "jcode-desktop-src": "jcode-desktop-src",
+        "jcode-src": "jcode-src",
         "lanzaboote": "lanzaboote",
         "niri": "niri",
         "nixpkgs": "nixpkgs",
+        "relax-src": "relax-src",
         "runpod-cli-src": "runpod-cli-src",
         "zen-browser": "zen-browser"
       }
@@ -218,15 +286,16 @@
     "runpod-cli-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795195506,
-        "narHash": "sha256-ZBT58TpXKURsoWOA7rj7F7n12i11Dj+J1ymD4oTqC5E=",
-        "ref": "refs/heads/main",
-        "rev": "0481dbdbcdd0612fbdc03333c5fb77e6ee8678b0",
-        "revCount": 4,
+        "lastModified": 1796822821,
+        "narHash": "sha256-oq0HHmVIkTiJLfhnTA4/aMGDXZQaZZNCo6MP/T27Ha8=",
+        "ref": "main",
+        "rev": "dd8e1f0e8679bf4e0414c8a99dedc254eebc08d8",
+        "revCount": 23,
         "type": "git",
         "url": "file:///mnt/storage/worktrees/runpod-cli/runpod-cli"
       },
       "original": {
+        "ref": "main",
         "type": "git",
         "url": "file:///mnt/storage/worktrees/runpod-cli/runpod-cli"
       }

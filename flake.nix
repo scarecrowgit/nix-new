@@ -45,6 +45,43 @@
       url = "github:scarecrowgit/ashd-fm";
       flake = false;
     };
+
+    # GPUI activity monitor (ashd-am), built by packages/am. Refresh with
+    # `nix flake update am-src` after pushing.
+    am-src = {
+      url = "github:scarecrowgit/ashd-am";
+      flake = false;
+    };
+
+    # Relax (packages/relax): Rust JIT from makepad, used to run and test ashd crates
+    # without a local cargo build. Refresh with `nix flake update relax-src`.
+    relax-src = {
+      url = "github:makepad/relax";
+      flake = false;
+    };
+
+    # RunPod CLI (`runpod`), built by packages/runpod-cli from the local clone, whose origin
+    # is github.com/trafficstarleads/runpod-cli (private); refresh with
+    # `nix flake update runpod-cli-src` after pulling/committing there.
+    # Kept as git+file: a private git+ssh input would need GitHub SSH access during
+    # `sudo nixos-rebuild`; switch to url = "git+ssh://git@github.com/trafficstarleads/runpod-cli"
+    # if that works for you.
+    runpod-cli-src = {
+      url = "git+file:///mnt/storage/worktrees/runpod-cli/runpod-cli?ref=main";
+      flake = false;
+    };
+
+    # Jcode Desktop (built from source by packages/jcode-desktop; upstream binary
+    # releases lag main). Needs the matching `jcode-src` checkout as a sibling
+    # directory for its `../../../jcode/crates/*` path dependencies.
+    jcode-desktop-src = {
+      url = "github:1jehuang/jcode-desktop";
+      flake = false;
+    };
+    jcode-src = {
+      url = "github:1jehuang/jcode";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
@@ -72,11 +109,13 @@
       };
 
       hasAshdLock = builtins.pathExists ./ashd/Cargo.lock;
+      jcodePkg = pkgs.callPackage ./packages/jcode { };
     in
     {
       packages.${system} = {
         niri = inputs.niri.packages.${system}.niri;
         fm = pkgs.fm;
+        am = pkgs.am;
         ashd-cursors = pkgs.ashd-cursors;
         octo-browser = pkgs.callPackage ./packages/octo-browser { };
         dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
@@ -84,9 +123,22 @@
         flclashx = pkgs.callPackage ./packages/flclashx { };
         learnharness = pkgs.callPackage ./packages/learnharness { };
         multica = pkgs.callPackage ./packages/multica { };
-        jcode = pkgs.callPackage ./packages/jcode { };
-        jcode-desktop = pkgs.callPackage ./packages/jcode-desktop { };
+        jcode = jcodePkg;
+        jcode-desktop = pkgs.callPackage ./packages/jcode-desktop {
+          craneLib = inputs.crane.mkLib pkgs;
+          src = inputs.jcode-desktop-src;
+          jcodeSrc = inputs.jcode-src;
+          jcode = jcodePkg;
+        };
         browser-agent-bridge = pkgs.callPackage ./packages/browser-agent-bridge { };
+        meetrec = pkgs.callPackage ./packages/meetrec { };
+        runpod-cli = pkgs.callPackage ./packages/runpod-cli { src = inputs.runpod-cli-src; };
+        relax = pkgs.callPackage ./packages/relax { src = inputs.relax-src; };
+        # Run before the first `nixos-rebuild boot` of the disk layout (see its runbook).
+        disk-migrate = pkgs.callPackage ./packages/disk-migrate {
+          layout = import ./hosts/Ivant-main/disk-layout.nix;
+          inherit (import ./hosts/Ivant-main/vars.nix) userName;
+        };
       }
       # The workspace lands in ./ashd from another agent; until it has a lockfile
       # there is nothing to build and the attribute stays out of the flake.

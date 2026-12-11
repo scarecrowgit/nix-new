@@ -11,6 +11,7 @@
         layout = builtins.concatStringsSep "," hostVars.kbdLayouts;
         options = hostVars.xkbOptions;
       };
+      layoutSwitchKey = hostVars.layoutSwitchKey;
       mouse = {
         accelProfile = "flat";
         naturalScroll = true;

@@ -127,7 +127,7 @@ in
               lockPref("geo.enabled", false);
               lockPref("media.navigator.enabled", false);
               lockPref("dom.event.clipboardevents.enabled", false);
-              lockPref("dom.event.contextmenu.enabled", false);
+              user_pref("dom.event.contextmenu.enabled", true);
               lockPref("dom.battery.enabled", false);
               lockPref("extensions.enabledScopes", 15);
               lockPref("extensions.autoDisableScopes", 0);
