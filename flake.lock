@@ -101,11 +101,11 @@
     "fm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795344764,
-        "narHash": "sha256-zBCMHVd18Fl0jEPY0CDHE8bo1dUUhdjAsetq87jMpn4=",
+        "lastModified": 1797115397,
+        "narHash": "sha256-A8lM93hMVhNxxLThNJNwfN1mwSaPsMfGfbp2p2NrU6w=",
         "owner": "scarecrowgit",
         "repo": "ashd-fm",
-        "rev": "85bc3799ddca558d5313a36aaf224b4b9d942b35",
+        "rev": "fcbd5be53db490b68cf361a249d1d944742cbd9a",
         "type": "github"
       },
       "original": {
@@ -197,11 +197,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796993293,
-        "narHash": "sha256-g4IZbwT5ExckCJhllYctfYgqBtYniPj97w0jc1jH44o=",
+        "lastModified": 1797113005,
+        "narHash": "sha256-ZN/sQCtHEo4mfypE7RRepmGQjXrLP7csuGBM5kjSBc4=",
         "owner": "scarecrowgit",
         "repo": "niri",
-        "rev": "e597cbc32ce82973521a35c0947d8ec6ba018c30",
+        "rev": "69122d0a27f6b16c69a73a40f3ebf1f661c958c8",
         "type": "github"
       },
       "original": {
