@@ -1,6 +1,11 @@
 { hostVars, ... }:
 
 {
+  # The rainbow (active focus-ring gradient) slowly travels round the focused window: one turn
+  # per this many seconds (niri fork, src/layout/ring_spin.rs). It redraws the output every
+  # frame, so only this desktop sets it; leave it out on a laptop.
+  systemd.user.services.niri.environment.NIRI_RING_SPIN = "20";
+
   ashd = {
     enable = true;
     theme = "ash";
