@@ -1,0 +1,82 @@
+{ pkgs, inputs, ... }:
+
+# The desktop's set (../Ivant-main/packages.nix), copied rather than imported so
+# the laptop can drift from it. Left out: runpod-cli, whose source is a git+file input on
+# the desktop's /mnt/storage, so a rebuild on the laptop itself could not fetch it.
+
+let
+  flakePkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
+in
+{
+  environment.systemPackages = with pkgs; [
+    # Communication
+    thunderbird
+    ayugram-desktop
+    discord
+
+    # Desktop apps
+    obsidian
+    (obs-studio.override { browserSupport = false; })
+    spotify
+    proton-vpn
+    zoom-us
+
+    # AI assistants
+    opencode
+    codex
+    jq
+
+    # Terminal
+    kitty
+    tmux
+    fastfetch
+    cava
+
+    # DevOps / cloud
+    awscli2
+    yandex-cloud
+    terraform
+    kubectl
+    kubernetes-helm
+    k9s
+    argocd
+    ansible
+    postgresql
+    rclone
+    bind
+
+    # Development
+    nodejs_22
+    (python3.withPackages (ps: with ps; [ pyftpdlib ]))
+    zed-editor
+    delta
+    lazygit
+    lazydocker
+
+    # System utilities
+    blueman
+    pavucontrol
+    unzip
+    zip
+    p7zip
+    flameshot
+    btop
+    wireguard-tools
+
+    # Laptop
+    powertop # what drains the battery: `sudo powertop`
+    acpi
+  ] ++ (with flakePkgs; [
+    octo-browser
+    dolphin-anty
+    adspower
+    learnharness
+    multica
+    jcode
+    jcode-desktop
+    relax
+  ]);
+
+  # Octo Browser's fixed local API port (see the desktop's packages.nix).
+  boot.kernel.sysctl."net.ipv4.ip_local_reserved_ports" = "58888";
+}

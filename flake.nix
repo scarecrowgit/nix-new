@@ -22,6 +22,16 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The surface host only: linux-surface kernel, iptsd, thermald, Intel CPU/GPU profiles.
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # The surface host only: declarative LUKS + btrfs partitioning, used by nixos-anywhere.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Official Claude Desktop Linux beta (.deb), repackaged for Nix
     claude-desktop = {
       url = "github:poeck/claude-desktop-nix-flake";

@@ -16,6 +16,7 @@
     ./storage.nix
     ./archive-links.nix
     ./rgb.nix
+    ./remote-builder.nix
   ];
 
   # Bump Discord past the stale version pinned in nixpkgs (see overlays/discord.nix)
