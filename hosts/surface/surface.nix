@@ -22,6 +22,8 @@
     ./kernel.nix
   ];
 
+  # Panel Self Refresh follows the power state: ./psr.nix.
+
   # Iris Xe: VA-API video decoding for browsers and mpv (intel-media-driver).
   hardware.intelgpu.vaapiDriver = lib.mkDefault "intel-media-driver";
 

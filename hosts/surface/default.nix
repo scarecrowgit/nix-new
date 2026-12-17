@@ -18,6 +18,7 @@
     ./face.nix
     ./touch.nix
     ./remote-build.nix
+    ./psr.nix
     ./desktop.nix
     ./packages.nix
     ./installer.nix
@@ -51,9 +52,11 @@
     shell = pkgs.zsh;
     # Only for the very first login (greeter, sudo): change it with `passwd` right away.
     initialPassword = "surface";
-    # The desktop's key: deploys from Ivant-main (`nixos-rebuild --target-host`, see README).
     openssh.authorizedKeys.keys = [
+      # The desktop's key: deploys from Ivant-main (`nixos-rebuild --target-host`, see README).
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFbsTrHW3FsH99mVxfxLalT0OBi/Su9dFg7R7QMHJ/ZD itaruraev44@gmail.com"
+      # Mac.pem (~/.ssh/Mac.pem on the desktop and here).
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC8lTVlA7g4l/48Yb4fOPLO86aCMDeYIEvxWSE0lhJsTenOoe3dyKS0DaIugrwjh/DOn/EzmbtKi1LW1kiYsEI47nB+JQKFaeGQhEYM+gqkOyl5qByU95CuvBrlluAZICnnJgH9Uc7oNfwSXj+DZuVQLG1lJe+evS/xnq+uEH1aDNn6Wn/T4onCiKBYQJvyi5viphxv8EvOCwCdjoFbME/W7GyvsXKXYBPHbPmxKcMWlTWky2871xmx7lF3ZYlF1uHhEheT8WFqYuSzuprlWn5vDibpWlkWazr4stCOiNqo9uzCIOXumI9SBVmst2ceaUegV+8yF2KsntVNjTFufim9"
     ];
   };
 
@@ -62,8 +65,10 @@
     useUserPackages = true;
     users.${hostVars.userName} = {
       home.stateVersion = hostVars.stateVersion;
-      # modules/base/zsh.nix points the alias at ~/nix-new#Ivant-main.
-      programs.zsh.shellAliases.rebuild = lib.mkForce "sudo nixos-rebuild switch --flake ~/nix-new#${hostVars.hostName}";
+      # modules/base/zsh.nix points the alias at ~/nix-new#Ivant-main. Here the desktop builds
+      # (`pc` is a Host in ~/.ssh/config: the desktop, user vxwwx, key Mac.pem) and the result
+      # is copied back; only the switch runs here, so sudo asks for the password once.
+      programs.zsh.shellAliases.rebuild = lib.mkForce "nixos-rebuild switch --flake ~/nix-new#${hostVars.hostName} --build-host pc --sudo --ask-sudo-password";
     };
   };
 
