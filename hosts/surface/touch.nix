@@ -1,32 +1,27 @@
-# Touchscreen gestures. The niri fork turns a touch into a click and Mod+touch-drag into a window
-# move, and has gestures only for the touchpad; multi-finger swipes on the screen come from
-# lisgd, which reads the touchscreen through libinput and runs a command per gesture.
+# Touchscreen edge swipes for the shell panels.
 #
-# lisgd only listens (it does not grab the device), so the touches also reach the window under
-# them: multi-finger swipes and swipes from an edge are used, which apps rarely act on. No pinch:
-# lisgd has swipes only (the touchpad pinch zooms a canvas, as on the desktop).
+# The niri fork handles the multi-finger touchscreen gestures itself (ASHD-FORK.md, "Touchpad
+# and touchscreen gestures"): three fingers pan a canvas or scroll the strip and switch
+# workspaces, a pinch zooms a canvas, four fingers resize the window under them, one finger on
+# the empty canvas pans it. What it leaves alone are one-finger swipes that start at a screen
+# edge; those come from lisgd, which reads the touchscreen through libinput and runs a command
+# per gesture.
+#
+# lisgd only listens (it does not grab the device), so it must not repeat a gesture the
+# compositor already acts on: the three- and four-finger swipes it had before the fork learned
+# them (focus column / workspace, +-10% resize) are gone from here. With a niri older than that
+# (flake.lock before the gestures commit) those swipes simply do nothing.
 #
 # Tuning: `systemctl --user stop lisgd`, then run the ExecStart line by hand with `-v` to see
 # what it recognises; -t is the swipe distance in screen pixels.
 { config, hostVars, lib, pkgs, ... }:
 
 let
-  niri = "${config.ashd.niriPackage}/bin/niri msg action";
   ashd = "${config.ashd.package}/bin/ashd";
 
   # fingers, direction, edge (* any, N none, L R T B), distance (* any, S M L), command.
   # Directions: LR = left to right, RL, DU = upwards, UD.
   gestures = [
-    "3,RL,*,*,R,${niri} focus-column-right"
-    "3,LR,*,*,R,${niri} focus-column-left"
-    "3,DU,*,*,R,${niri} focus-workspace-down"
-    "3,UD,*,*,R,${niri} focus-workspace-up"
-    # Resize the focused window: four fingers, 10% of the screen per swipe. Sideways sets the
-    # width (of its column in a strip), up and down the height.
-    "4,LR,*,*,R,${niri} set-window-width +10%"
-    "4,RL,*,*,R,${niri} set-window-width -10%"
-    "4,UD,*,*,R,${niri} set-window-height +10%"
-    "4,DU,*,*,R,${niri} set-window-height -10%"
     "1,LR,L,*,R,${ashd} overview"
     "1,DU,B,*,R,${ashd} launcher"
     "1,RL,R,*,R,${ashd} notifications"

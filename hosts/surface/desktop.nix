@@ -1,5 +1,12 @@
-{ config, hostVars, lib, pkgs, ... }:
+{ config, hostVars, inputs, lib, pkgs, ... }:
 
+let
+  # The four-finger swipe triggers exist in the fork from the gesture work of 2026-12-17 on.
+  # Looking at the niri source this system is built with keeps a build against an older niri
+  # (the pinned one, until the fork is pushed and flake.lock updated) from getting binds it
+  # cannot parse.
+  niriHasSwipeTriggers = lib.hasInfix "TouchpadSwipe4Up" (builtins.readFile "${inputs.niri}/niri-config/src/binds.rs");
+in
 {
   # Same as ../Ivant-main/desktop.nix, except: no NIRI_RING_SPIN (it
   # redraws every frame), no fixed output (niri picks the eDP mode and scale itself), and
@@ -20,6 +27,7 @@
         naturalScroll = true;
       };
       focusFollowsMouse = true;
+      swipeGestureBinds = niriHasSwipeTriggers;
     };
 
     greeter.kind = "ashd";
@@ -62,7 +70,9 @@
             dwt
             click-method "clickfinger"
             accel-profile "adaptive"
-            scroll-factor 0.6
+            // Two-finger scrolling. 0.6 on both axes was far too fast up and down on this
+            // touchpad. Tune here (niri reloads the file on a switch).
+            scroll-factor vertical=0.3 horizontal=0.6
         }
     }
   '';
