@@ -26,4 +26,9 @@ in
   };
 
   nix.settings.trusted-users = [ "nix-builder" ];
+
+  # One derivation may use 12 of the 16 threads (default 6, modules/base/build-priority.nix):
+  # single big builds, like the linux-surface kernel, are what the laptop waits on. Builds
+  # stay SCHED_IDLE, so the session keeps its share.
+  nix.settings.cores = 12;
 }

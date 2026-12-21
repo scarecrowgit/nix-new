@@ -1,4 +1,4 @@
-{ pkgs, hostVars, ... }:
+{ lib, pkgs, hostVars, ... }:
 
 # Keep the desktop responsive while Rust (or anything else) compiles.
 #
@@ -21,11 +21,12 @@ in
   # nixos-rebuild / nix build: all derivation builds (ashd, rustc itself, …).
   nix.daemonCPUSchedPolicy = "idle";
   nix.settings = {
-    # Default is max-jobs = cores = nproc, i.e. up to 12×12 threads and as many
+    # Default is max-jobs = cores = nproc, i.e. up to 16×16 threads and as many
     # parallel rustc/link steps as fit — the memory, not the CPU, is what then
-    # pushes the desktop into swap. 4 jobs × 6 cores is plenty for 12 threads.
+    # pushes the desktop into swap. 4 jobs × 6 cores by default; a host can give one
+    # big derivation more (Ivant-main: 12, for the surface kernel).
     max-jobs = 4;
-    cores = 6;
+    cores = lib.mkDefault 6;
   };
   # Throttle (reclaim from) builds before they squeeze the session into swap.
   systemd.services.nix-daemon.serviceConfig.MemoryHigh = "70%";

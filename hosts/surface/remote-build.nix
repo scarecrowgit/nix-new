@@ -21,7 +21,7 @@ in
       sshKey = "/etc/ssh/ssh_host_ed25519_key";
       protocol = "ssh-ng";
       system = "x86_64-linux";
-      # The desktop's own limits apply on its side (max-jobs 4, cores 6).
+      # The desktop's own limits apply on its side (max-jobs 4, cores 12).
       maxJobs = 4;
       speedFactor = 4;
       supportedFeatures = [ "big-parallel" "nixos-test" "benchmark" ];
@@ -39,7 +39,7 @@ in
       HostName ${desktopTailscaleIp}
   '';
   programs.ssh.knownHosts.ivant-main = {
-    hostNames = [ "ivant-main" desktopTailscaleIp "192.168.100.8" ];
+    hostNames = [ "ivant-main" desktopTailscaleIp "192.168.100.2" ];
     publicKey = desktopHostKey;
   };
 }
