@@ -43,6 +43,14 @@ function M.current()
   return data and data.current or nil
 end
 
+--- The colourscheme to run for a theme: Lumen has a hand-made one (colors/lumen.lua, the
+--- custom from ~/Terminal); every other theme uses its generated `ashd-<name>`.
+---@param name string theme name
+---@return string
+function M.scheme(name)
+  return name == "lumen" and "lumen" or "ashd-" .. name
+end
+
 --- Highlight groups of a palette: group -> nvim_set_hl spec.
 ---@param c table palette of one theme
 ---@return table<string, table>
@@ -801,8 +809,8 @@ function M.watch()
       vim.schedule(function()
         local current = M.current()
         local active = vim.g.colors_name
-        if current and type(active) == "string" and active:match("^ashd") then
-          pcall(vim.cmd.colorscheme, "ashd-" .. current)
+        if current and type(active) == "string" and (active:match("^ashd") or active == "lumen") then
+          pcall(vim.cmd.colorscheme, M.scheme(current))
         end
       end)
     end)

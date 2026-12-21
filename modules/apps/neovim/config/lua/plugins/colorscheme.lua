@@ -2,6 +2,7 @@ return {
   -- ashd colourschemes (:colorscheme ashd-ash ... ashd-lumen, colors/ashd-*.lua; highlight
   -- groups in lua/ashd/init.lua; the palettes come from `ashd theme apply`, no network).
   -- Starts the one `ashd theme set` chose and follows later switches in this running nvim.
+  -- Lumen runs the hand-made colors/lumen.lua instead of ashd-lumen (ashd.scheme).
   {
     "ashd-theme",
     dir = vim.fn.stdpath("config") .. "/lua/ashd",
@@ -11,7 +12,7 @@ return {
       local ashd = require("ashd")
       local current = ashd.current()
       if current then
-        vim.cmd.colorscheme("ashd-" .. current)
+        vim.cmd.colorscheme(ashd.scheme(current))
         ashd.watch()
       else
         vim.notify("ashd: no generated palette yet, run `ashd theme apply`", vim.log.levels.WARN)
@@ -30,7 +31,7 @@ return {
       colorscheme = function()
         local current = require("ashd").current()
         if current then
-          vim.cmd.colorscheme("ashd-" .. current)
+          vim.cmd.colorscheme(require("ashd").scheme(current))
         end
       end,
     },

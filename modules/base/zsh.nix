@@ -1,4 +1,4 @@
-{ inputs, pkgs, config, ... }:
+{ inputs, lib, pkgs, config, ... }:
 
 let
   self = inputs.self;
@@ -10,6 +10,11 @@ in
     (
       { config, ... }:
       {
+        # fzf: the Ctrl-R history search and fzf-tab below; eza: the ls aliases, also by name
+        home.packages = [
+          pkgs.fzf
+          pkgs.eza
+        ];
         programs.zsh = {
           enable = true;
           autosuggestion.enable = false;
@@ -25,10 +30,17 @@ in
               src = pkgs.nix-zsh-completions;
             }
           ];
-          initContent = ''
+          initContent = lib.mkMerge [
+          (''
             fpath=(${pkgs.nix-zsh-completions}/share/zsh/site-functions $fpath)
 
             source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
+
+            # The ashd theme, read once at shell start: lumen has its own zsh theme (below).
+            _ashd_theme_file="''${ASHD_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/ashd}/theme"
+            _ashd_lumen=0
+            [[ -r $_ashd_theme_file && $(<$_ashd_theme_file) == lumen ]] && _ashd_lumen=1
+            unset _ashd_theme_file
 
             # sourced synchronously (not zsh-defer'd) so the up/down arrow
             # bindings are active immediately, before the first keypress
@@ -43,7 +55,10 @@ in
             zsh-defer -c 'autoload -Uz compinit && compinit -C'
             zsh-defer -c 'source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
             zsh-defer -c 'source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh; ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=8"'
-            zsh-defer -c 'source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh'
+            # Lumen draws completion as zsh's own menu (board screen 06), not in fzf
+            (( _ashd_lumen )) || zsh-defer -c 'source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh'
+            # Ctrl-R only: Ctrl-T is kitty's, Alt-C stays free
+            zsh-defer -c 'FZF_CTRL_T_COMMAND= FZF_ALT_C_COMMAND= source ${pkgs.fzf}/share/fzf/key-bindings.zsh'
             zsh-defer -c 'eval "$(direnv hook zsh)"' 2>/dev/null
             zsh-defer -c 'eval "$(zoxide init zsh)"' 2>/dev/null
 
@@ -156,6 +171,11 @@ in
             ZSH_HIGHLIGHT_STYLES[arg0]='fg=4'
             ZSH_HIGHLIGHT_STYLES[default]='none'
 
+            # Lumen has a hand-made theme (./lumen/lumen.zsh, from ~/Terminal), written to be
+            # sourced after the plugins over their own defaults: drop the ANSI styles above and
+            # queue it behind the deferred plugins and zstyles.
+            (( _ashd_lumen )) && ZSH_HIGHLIGHT_STYLES=()
+
             zsh-defer -c '
               zstyle ":completion:*" menu select
               zstyle ":completion:*" list-colors "''${(s.:.)LS_COLORS}"
@@ -173,7 +193,21 @@ in
               zstyle ":completion:*:options" description yes
               zstyle ":completion:*:options" auto-description "%d"
             '
-          '';
+          '')
+            # After starship's own init. Sourced twice (it is written to allow that): now, so
+            # that the first prompt folds too, and behind the deferred plugins and zstyles,
+            # whose defaults it replaces.
+            (lib.mkAfter ''
+              if (( _ashd_lumen )); then
+                source ${./lumen/lumen.zsh}
+                zsh-defer source ${./lumen/lumen.zsh}
+                # history search as on board screen 07: the commands without their numbers,
+                # and a plain "matches/total" counter
+                export FZF_CTRL_R_OPTS="--with-nth 2.. --info-command 'echo \$FZF_MATCH_COUNT/\$FZF_TOTAL_COUNT'"
+              fi
+              unset _ashd_lumen
+            '')
+          ];
           envExtra = ''
             export NPM_CONFIG_PREFIX="$HOME/.npm-global"
             export PATH="$HOME/.npm-global/bin:$PATH"

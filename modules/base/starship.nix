@@ -112,6 +112,9 @@ in
   # palette to this file and writes the result to generated/starship.toml, which the
   # zsh init below selects through STARSHIP_CONFIG when it exists.
   environment.etc."ashd/starship-base.toml".source = tomlFormat.generate "starship-base.toml" settings;
+  # Lumen has its own hand-made prompt (./lumen, from ~/Terminal), used instead of the
+  # generated file while the ashd theme is lumen.
+  environment.etc."ashd/starship-lumen.toml".source = ./lumen/starship.toml;
 
   home-manager.sharedModules = [
     (_: {
@@ -124,9 +127,12 @@ in
       # Evaluated once per shell start, not a prompt hook: starship re-reads the file
       # on every prompt, so later `ashd theme apply` runs show up in running shells too.
       programs.zsh.initContent = lib.mkOrder 500 ''
-        _ashd_starship="''${ASHD_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/ashd}/generated/starship.toml"
+        _ashd_state="''${ASHD_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/ashd}"
+        _ashd_starship=$_ashd_state/generated/starship.toml
+        # Picked at shell start: a later switch to or from lumen shows in new shells.
+        [[ -r $_ashd_state/theme && $(<$_ashd_state/theme) == lumen ]] && _ashd_starship=/etc/ashd/starship-lumen.toml
         [[ -r $_ashd_starship ]] && export STARSHIP_CONFIG=$_ashd_starship
-        unset _ashd_starship
+        unset _ashd_starship _ashd_state
       '';
     })
   ];

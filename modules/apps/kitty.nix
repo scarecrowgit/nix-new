@@ -48,5 +48,11 @@
     # Written by `ashd theme apply` (docs/design det-14: colours, cursor, selection, borders,
     # tabs, 16 ANSI); the CLI live-reloads kitty with SIGUSR1 afterwards.
     include ~/.local/state/ashd/generated/kitty.conf
+
+    # Font, spacing and colours that only one theme has (now: lumen).
+    geninclude /etc/kitty/theme.py
   '';
+
+  environment.etc."kitty/theme.py".source = ../base/lumen/kitty-theme.py;
+  environment.etc."kitty/lumen.conf".source = ../base/lumen/kitty.conf;
 }
