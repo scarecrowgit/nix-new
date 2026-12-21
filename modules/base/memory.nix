@@ -2,13 +2,13 @@
 
 # Keep the desktop responsive once RAM runs out.
 #
-# The only disk swap is a partition on the root SATA SSD (a DRAM-less Kingston
+# Disk swap used to be a partition on the root SATA SSD (a DRAM-less Kingston
 # A400, see build-priority.nix). With dozens of browser/Electron processes and
 # Claude sessions it filled to 100%, and every switch back to a swapped-out
 # window stalled the whole session while pages were read back from that drive.
 #
-# zram takes the swap traffic into compressed RAM first; the disk partition
-# (kernel-assigned priority -2) stays as a last-resort overflow.
+# zram takes the swap traffic into compressed RAM first; a swap file on the
+# NVMe (hosts/Ivant-main/storage.nix, priority 10) is the overflow.
 
 {
   zramSwap = {

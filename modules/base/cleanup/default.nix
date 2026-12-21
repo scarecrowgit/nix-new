@@ -8,6 +8,14 @@ let
   cargoTargetTrim = pkgs.writers.writePython3Bin "cargo-target-trim" {
     flakeIgnore = [ "E501" ];
   } (builtins.readFile ./cargo-target-trim.py);
+
+  # Agent task worktrees (<task>/<repo>), on the archive SATA SSD: they are
+  # throwaway checkouts and pile up (84 tasks, 7.5 GiB on 2026-12-15). The old
+  # NVMe path stays as a link, since notes and habits still use it.
+  worktrees = "/mnt/archive/worktrees";
+  worktreeTrim = pkgs.writers.writePython3Bin "worktree-trim" {
+    flakeIgnore = [ "E501" ];
+  } (builtins.readFile ./worktree-trim.py);
 in
 {
   # Nix: besides the nightly GC, collect garbage mid-build when the root disk
@@ -37,7 +45,7 @@ in
   # are built by nix and iterated with Relax, so little lands here; it shares the
   # NVMe with home and nix builds). Profiles
   # with a running cargo are skipped. Manual: `cargo-target-trim --dry-run <dir>`.
-  environment.systemPackages = [ cargoTargetTrim ];
+  environment.systemPackages = [ cargoTargetTrim worktreeTrim ];
   systemd.services.cargo-target-trim = {
     description = "Trim stale cargo build artefacts in ${cargoTarget}";
     serviceConfig = {
@@ -49,6 +57,35 @@ in
     };
   };
   systemd.timers.cargo-target-trim = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      RandomizedDelaySec = "1h";
+      Persistent = true;
+    };
+  };
+
+  # Daily: tasks untouched for 10 days lose every worktree and clone that holds
+  # nothing unique (branches stay in the main repos); their loose files go to
+  # .attic for 90 days. Dirty or unpushed repos are kept and listed in the
+  # journal. Manual: `worktree-trim --dry-run ${worktrees}`.
+  systemd.tmpfiles.rules = [
+    "d ${worktrees} 0755 ${hostVars.userName} users -"
+    "L /mnt/storage/worktrees - - - - ${worktrees}"
+  ];
+  systemd.services.worktree-trim = {
+    description = "Trim stale agent worktrees in ${worktrees}";
+    unitConfig.RequiresMountsFor = [ "/mnt/archive" "/mnt/storage" ];
+    path = [ pkgs.git ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = hostVars.userName;
+      Nice = 19;
+      IOSchedulingClass = "idle";
+      ExecStart = "${worktreeTrim}/bin/worktree-trim ${worktrees} --max-age 10 --attic-days 90";
+    };
+  };
+  systemd.timers.worktree-trim = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "daily";

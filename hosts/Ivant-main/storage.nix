@@ -1,4 +1,4 @@
-{ hostVars, pkgs, ... }:
+{ hostVars, lib, pkgs, ... }:
 
 # Disk roles: see ./disk-layout.nix.
 #
@@ -47,6 +47,19 @@ in
     depends = [ "/mnt/storage" ];
   };
   boot.tmp.cleanOnBoot = true;
+
+  # Disk swap on the NVMe, not on the root A400 (sdb4, still listed by
+  # hardware-configuration.nix, hence mkForce). Swapping back in from the A400
+  # also starved / and /nix/store, so the whole session froze while it read.
+  # zram (priority 100, ../../modules/base/memory.nix) still takes swap first;
+  # this file is the overflow. NixOS creates it on first activation.
+  swapDevices = lib.mkForce [
+    {
+      device = "/mnt/storage/swapfile";
+      size = 12 * 1024; # MiB
+      priority = 10;
+    }
+  ];
 
   # Nix >= 2.30 builds in build-dir (default /nix/var/nix/builds on root), not
   # $TMPDIR. On the NVMe instead: the biggest nix speed-up short of moving the

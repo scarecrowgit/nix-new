@@ -2,9 +2,10 @@
 #
 #   root    (sdb3, Kingston A400 SATA, DRAM-less) — the system only: /, /nix, /boot
 #   storage (nvme0n1p2, Samsung NVMe)             — anything disk-speed bound: home, /tmp,
-#                                                   nix build-dir, docker, projects
+#                                                   nix build-dir, worktrees, swap file
 #   archive (sda3, Crucial BX500 SATA)            — cold main storage: media, downloads,
-#                                                   browser profiles, recordings
+#                                                   browser profiles, recordings, docker,
+#                                                   games, projects (linked from storage)
 #
 # Read by ./storage.nix (mounts), ./archive-links.nix (home-manager links) and
 # packages/disk-migrate (the one-shot data move). Paths below are relative to home.
