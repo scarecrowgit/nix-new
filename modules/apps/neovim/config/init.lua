@@ -17,3 +17,11 @@ require("config.autocmds")
 
 -- Bootstrap lazy.nvim and load plugins
 require("config.lazy")
+
+-- Treesitter highlighting
+require("config.treesitter")
+
+-- The Lumen screens, after the plugins have set their defaults (lua/lumen)
+if require("lumen").active() then
+  require("lumen").setup()
+end

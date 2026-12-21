@@ -11,6 +11,8 @@ end
 vim.o.termguicolors = true
 vim.o.background = "dark"
 vim.g.colors_name = "lumen"
+-- lualine must not keep the theme of the previous colourscheme
+package.loaded["lualine.themes.ashd"] = nil
 
 local c = {
   surface0 = "#0A0A0A",
@@ -236,7 +238,7 @@ local groups = {
   DiagnosticDeprecated = { strikethrough = true },
 
   -- Diff and git: surfaces for lines, spectrum only for the gutter bar
-  DiffAdd = { fg = c.ink, bg = c.line1 },
+  DiffAdd = { bg = c.line1 },
   DiffChange = { bg = c.surface2 },
   DiffText = { fg = c.strong, bg = c.line2, bold = true },
   DiffDelete = { fg = c.subtle, bg = c.surface1 },
@@ -364,9 +366,70 @@ local groups = {
   TelescopeNormal = { fg = c.muted, bg = c.surface1 },
   TelescopeBorder = { fg = c.line2, bg = c.surface1 },
   TelescopeTitle = { fg = c.subtle },
-  TelescopeSelection = { fg = c.strong, bg = c.line1 },
+  TelescopePreviewTitle = { fg = c.muted, bg = c.surface1 },
+  TelescopePromptNormal = { fg = c.strong, bg = c.surface1 },
+  TelescopePromptPrefix = { fg = c.subtle },
+  TelescopePromptCounter = { fg = c.subtle },
+  TelescopeResultsNormal = { fg = c.ink, bg = c.surface1 },
+  TelescopePreviewNormal = { fg = c.code, bg = c.surface1 },
+  TelescopeSelection = { bg = c.surface2 },
+  TelescopeSelectionCaret = { fg = c.strong, bg = c.surface2 },
   TelescopeMatching = { fg = c.strong, bold = true, underline = true },
 }
+
+-- The editor's own screens (lua/lumen, lua/plugins/zz_lumen.lua)
+for name, spec in pairs({
+  -- start screen
+  LumenStartItem = { fg = c.ink },
+  LumenStartSelected = { fg = c.strong, bold = true },
+  LumenStartFile = { fg = c.code },
+  LumenStartKey = { fg = c.subtle },
+  LumenNoCursor = { blend = 100, nocombine = true },
+  -- gutter: the number on the shade of its line
+  LumenNr = { fg = c.subtle },
+  LumenNrCursor = { fg = c.strong, bg = c.surface1, bold = true },
+  LumenNrAdd = { fg = c.muted, bg = c.line1 },
+  LumenNrChange = { fg = c.subtle, bg = c.surface2 },
+  LumenNrGone = { fg = c.subtle, bg = c.surface1 },
+  -- diff
+  LumenDiffFill = { fg = c.line2, bg = c.surface0 },
+  LumenDiffGone = { fg = c.subtle, bg = c.surface1 },
+  LumenBarName = { fg = c.strong, bg = c.surface0 },
+  LumenBarSide = { fg = c.subtle, bg = c.surface0 },
+  -- one dot per changed file, in the explorer and the picker
+  LumenDotChanged = { fg = c.blue },
+  LumenDotStaged = { fg = c.teal },
+  LumenDotUntracked = { fg = c.amber },
+  LumenDotConflict = { fg = c.coral },
+  LumenExplorerTitle = { fg = c.subtle, bg = c.surface0 },
+  LumenExplorerCurrent = { fg = c.strong },
+  NeoTreeFileName = { fg = c.muted },
+  NeoTreeWinSeparator = { fg = c.line1, bg = c.surface0 },
+  NeoTreeEndOfBuffer = { fg = c.surface0, bg = c.surface0 },
+  -- picker
+  LumenBackdrop = { bg = c.surface0 },
+  LumenPickerDir = { fg = c.subtle },
+  -- nvim-cmp
+  LumenMenu = { fg = c.muted, bg = c.surface1 },
+  LumenMenuSelected = { fg = c.strong, bg = c.line1 },
+  CmpItemAbbr = { fg = c.muted },
+  CmpItemAbbrMatch = { fg = c.strong, bold = true },
+  CmpItemAbbrMatchFuzzy = { fg = c.strong, bold = true },
+  CmpItemAbbrDeprecated = { fg = c.subtle, strikethrough = true },
+  CmpItemKind = { fg = c.muted },
+  CmpItemMenu = { fg = c.subtle },
+}) do
+  groups[name] = spec
+end
+
+-- nvim-notify: grey box and words, the level is only the colour of the icon
+for level, colour in pairs({ ERROR = c.coral, WARN = c.amber, INFO = c.blue, DEBUG = c.subtle, TRACE = c.violet }) do
+  groups["Notify" .. level .. "Border"] = { fg = c.line2 }
+  groups["Notify" .. level .. "Icon"] = { fg = colour }
+  groups["Notify" .. level .. "Title"] = { fg = c.strong }
+  groups["Notify" .. level .. "Body"] = { fg = c.muted }
+end
+groups.NotifyBackground = { bg = c.surface0 }
 
 -- Icons stay monochrome, whatever the file type
 for _, name in ipairs({ "Azure", "Blue", "Cyan", "Green", "Grey", "Orange", "Purple", "Red", "Yellow" }) do
