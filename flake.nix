@@ -120,6 +120,7 @@
 
       hasAshdLock = builtins.pathExists ./ashd/Cargo.lock;
       jcodePkg = pkgs.callPackage ./packages/jcode { };
+      browserAgentBridgePkg = pkgs.callPackage ./packages/browser-agent-bridge { };
     in
     {
       packages.${system} = {
@@ -140,7 +141,10 @@
           jcodeSrc = inputs.jcode-src;
           jcode = jcodePkg;
         };
-        browser-agent-bridge = pkgs.callPackage ./packages/browser-agent-bridge { };
+        browser-agent-bridge = browserAgentBridgePkg;
+        browser-agent-bridge-mcp = pkgs.callPackage ./packages/browser-agent-bridge-mcp {
+          browser-agent-bridge = browserAgentBridgePkg;
+        };
         meetrec = pkgs.callPackage ./packages/meetrec { };
         runpod-cli = pkgs.callPackage ./packages/runpod-cli { src = inputs.runpod-cli-src; };
         relax = pkgs.callPackage ./packages/relax { src = inputs.relax-src; };

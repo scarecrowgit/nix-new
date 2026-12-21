@@ -140,7 +140,7 @@ in
   # Permissions
   # 0=always ask (default), 1=allow, 2=block
   "permissions.default.geo" = 2;
-  "permissions.default.camera" = 2;
+  "permissions.default.camera" = 0; # ask per site, like the microphone
   "permissions.default.microphone" = 0;
   "permissions.default.desktop-notification" = 2;
   "permissions.default.xr" = 2; # Virtual Reality

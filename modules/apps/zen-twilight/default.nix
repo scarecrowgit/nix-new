@@ -7,7 +7,15 @@
   ...
 }:
 let
-  browserAgentBridge = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.browser-agent-bridge;
+  selfPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
+  browserAgentBridge = selfPkgs.browser-agent-bridge;
+  # Same bridge as MCP tools (mcp__zen-browser__*), for any MCP client.
+  bridgeMcpServer = {
+    type = "stdio";
+    command = "${selfPkgs.browser-agent-bridge-mcp}/bin/browser-agent-bridge-mcp";
+    args = [ ];
+    env = { };
+  };
 in
 {
   # Same wrapped Zen as home-manager builds (policies, prefs), also on the system PATH.
@@ -30,8 +38,22 @@ in
     "x-scheme-handler/unknown"
   ] (_: "zen-twilight.desktop");
   home-manager.sharedModules = [
-    (_: {
+    (hm: {
       imports = [ inputs.zen-browser.homeModules.twilight ];
+
+      # Claude Code keeps user-scope MCP servers in ~/.claude.json, a file it
+      # also rewrites with its own state, so the entry is merged in, not owned.
+      home.activation.zenBrowserMcp = hm.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        cfg="$HOME/.claude.json"
+        [ -s "$cfg" ] || echo '{}' > "$cfg"
+        tmp="$(mktemp "$cfg.XXXXXX")"
+        if ${pkgs.jq}/bin/jq --argjson s ${lib.escapeShellArg (builtins.toJSON bridgeMcpServer)} \
+             '.mcpServers["zen-browser"] = $s' "$cfg" > "$tmp"; then
+          chmod 600 "$tmp" && mv "$tmp" "$cfg"
+        else
+          rm -f "$tmp"; echo "zen-browser MCP: $cfg is not valid JSON, left as is" >&2
+        fi
+      '';
 
       # jcode drives Zen through the Browser Agent Bridge. `jcode browser setup`
       # only knows real Firefox, so its state dir is laid out here instead: the
@@ -125,7 +147,7 @@ in
               lockPref("browser.sessionstore.privacy_level", 0);
               lockPref("floorp.browser.sidebar.enable", false);
               lockPref("geo.enabled", false);
-              lockPref("media.navigator.enabled", false);
+              lockPref("media.navigator.enabled", true);
               lockPref("dom.event.clipboardevents.enabled", false);
               user_pref("dom.event.contextmenu.enabled", true);
               lockPref("dom.battery.enabled", false);
