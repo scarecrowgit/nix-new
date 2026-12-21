@@ -146,6 +146,8 @@
           browser-agent-bridge = browserAgentBridgePkg;
         };
         meetrec = pkgs.callPackage ./packages/meetrec { };
+        cisco-packet-tracer = pkgs.callPackage ./packages/cisco-packet-tracer { };
+        packet-tracer-mcp = pkgs.callPackage ./packages/packet-tracer-mcp { };
         runpod-cli = pkgs.callPackage ./packages/runpod-cli { src = inputs.runpod-cli-src; };
         relax = pkgs.callPackage ./packages/relax { src = inputs.relax-src; };
         # Run before the first `nixos-rebuild boot` of the disk layout (see its runbook).

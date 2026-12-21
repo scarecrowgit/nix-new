@@ -37,6 +37,7 @@ in
     yandex-cloud
     terraform
     kubectl
+    talosctl
     kubernetes-helm
     k9s
     argocd
@@ -75,6 +76,8 @@ in
     jcode
     jcode-desktop
     relax
+    cisco-packet-tracer # 9.2.0; its .deb is added to the store by hand, see the package
+    packet-tracer-mcp # `pt-mcp`, the Packet Tracer MCP server Claude Code runs
   ]);
 
   # Octo Browser's fixed local API port (see the desktop's packages.nix).
