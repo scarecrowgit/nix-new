@@ -1,0 +1,21 @@
+--- a/surface_gpe.c
++++ b/surface_gpe.c
+@@ -184,6 +184,18 @@
+ 		.driver_data = (void *)lid_device_props_l4B,
+ 	},
+ 	{
++		.ident = "Surface Laptop 4 (Intel 15\")",
++		.matches = {
++			/*
++			 * SKU 1978:1979. Not upstream. Its lid raises GPE 0x4B like
++			 * the Intel 13" one (seen in /sys/firmware/acpi/interrupts).
++			 */
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
++			DMI_EXACT_MATCH(DMI_PRODUCT_SKU, "Surface_Laptop_4_1978:1979"),
++		},
++		.driver_data = (void *)lid_device_props_l4B,
++	},
++	{
+ 		.ident = "Surface Laptop Studio",
+ 		.matches = {
+ 			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),

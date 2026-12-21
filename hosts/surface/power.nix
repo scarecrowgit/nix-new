@@ -3,27 +3,156 @@
 # ashd already does its part: the battery panel reads UPower, quick settings show the
 # network through NetworkManager, and the shell locks on logind's PrepareForSleep, so a
 # suspended laptop always wakes to the lock screen.
-{ ... }:
+{ lib, pkgs, ... }:
 
+let
+  # Power draw by domain for the shell's battery view. The RAPL energy counters under
+  # /sys/class/powercap are readable by root only (precise readings are a side channel), so
+  # this root service publishes averages over a few seconds instead, as
+  #   /run/ashd-power/rapl.json  {"t_ms":…,"package_w":…,"cores_w":…,"gpu_w":…,"psys_w":…|null}
+  # package = the whole SoC, cores = CPU cores, gpu = "uncore", psys = the whole platform
+  # (screen, Wi-Fi and SSD included). The shell hides its breakdown when the file is missing
+  # or older than 15 s.
+  raplPublish = pkgs.writeShellApplication {
+    name = "ashd-power-rapl";
+    runtimeInputs = with pkgs; [ coreutils ];
+    text = ''
+      # The three variables are for trying the script against a fake tree; the service sets none.
+      root=''${ASHD_RAPL_ROOT:-/sys/class/powercap}
+      out=''${ASHD_RAPL_OUT:-/run/ashd-power/rapl.json}
+      interval=''${ASHD_RAPL_INTERVAL:-5}
+      declare -A path max prev
+      for d in "$root"/intel-rapl:*; do
+        [ -r "$d/energy_uj" ] || continue
+        name=$(cat "$d/name")
+        case "$name" in
+          package-0) key=package ;;
+          core) key=cores ;;
+          uncore) key=gpu ;;
+          psys) key=psys ;;
+          *) continue ;;
+        esac
+        path[$key]=$d/energy_uj
+        max[$key]=$(cat "$d/max_energy_range_uj")
+      done
+      if [ -z "''${path[package]:-}" ]; then
+        echo "no RAPL package domain here; nothing to publish"
+        exit 0
+      fi
+      for k in "''${!path[@]}"; do prev[$k]=$(cat "''${path[$k]}"); done
+      t_prev=$(date +%s%3N)
+      # watts KEY: average watts since the previous call into $w (3 decimals; "null" without
+      # the domain). It must run in this shell, not in $(...): it moves prev[] forward, and a
+      # subshell would throw that away and report the energy used since the service started.
+      watts() {
+        local k=$1 now d mw
+        if [ -z "''${path[$k]:-}" ]; then w=null; return; fi
+        now=$(cat "''${path[$k]}")
+        d=$(( now - prev[$k] ))
+        if [ "$d" -lt 0 ]; then d=$(( d + max[$k] )); fi   # the counter wrapped
+        prev[$k]=$now
+        mw=$(( d / dt_ms ))                                 # microjoules per millisecond
+        printf -v w '%d.%03d' $(( mw / 1000 )) $(( mw % 1000 ))
+      }
+      while sleep "$interval"; do
+        t=$(date +%s%3N)
+        dt_ms=$(( t - t_prev ))
+        [ "$dt_ms" -gt 0 ] || continue
+        t_prev=$t
+        watts package; p=$w
+        watts cores; c=$w
+        watts gpu; g=$w
+        watts psys; s=$w
+        [ "$c" = null ] && c=0
+        [ "$g" = null ] && g=0
+        printf '{"t_ms":%s,"package_w":%s,"cores_w":%s,"gpu_w":%s,"psys_w":%s}\n' \
+          "$t" "$p" "$c" "$g" "$s" > "$out.tmp"
+        mv "$out.tmp" "$out"
+      done
+    '';
+  };
+in
 {
+  systemd.services.ashd-power-rapl = {
+    description = "Publish averaged RAPL power draw for the ashd battery view";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = lib.getExe raplPublish;
+      RuntimeDirectory = "ashd-power";
+      RuntimeDirectoryMode = "0755";
+      Restart = "on-failure";
+      RestartSec = 10;
+      Nice = 19;
+    };
+  };
+
+  # What `powertop` listed as "Bad" on this machine (2026-12-17), made permanent. Runtime
+  # power management for the PCI devices that still had it off (Wi-Fi, the touch controller,
+  # host bridge, eSPI/SPI, SRAM, telemetry): the kernel may then put an idle device to sleep.
+  services.udev.extraRules = lib.mkAfter ''
+    ACTION=="add", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"
+  '';
+  boot.kernel.sysctl = {
+    # The NMI watchdog keeps a perf counter running on every core.
+    "kernel.nmi_watchdog" = 0;
+    # Flush dirty pages every 15 s instead of every 5 s: fewer SSD wake-ups.
+    "vm.dirty_writeback_centisecs" = 1500;
+  };
+
+  # Battery usage statistics for ashd-am's Battery view (key B): screen-on time, time asleep,
+  # on battery and on the charger, energy spent per day. They need samples while the window is
+  # closed, so the light recorder runs in the session: every 30 s it reads a dozen sysfs files
+  # (battery, mains, the panel's dpms, the RAPL file above) and appends about 120 bytes to
+  # $XDG_STATE_HOME/ashd-am/power.jsonl (8 days are kept). Measured at 2 wake-ups a minute and
+  # no countable CPU time. The app takes the writing over while it is open.
+  systemd.user.services.ashd-am-power = {
+    description = "Record battery usage for ashd-am";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.am}/bin/ashd-am --record-power 30";
+      Restart = "on-failure";
+      RestartSec = 30;
+      Nice = 19;
+    };
+  };
+
+  # What wakes this laptop: the power key and opening the lid (./lid-wake.nix). The keyboard and
+  # the touchpad do not. They hang off the Surface embedded controller (serial0-0, driver
+  # surface_serial_hub), whose wake-up interrupt the kernel leaves disarmed; arming it
+  # (power/wakeup = enabled) was tried on 2026-12-17 and a key press still did not wake the
+  # laptop from s2idle with the lid open, so no rule sets it: it would only add the spurious
+  # wake-ups the driver's authors warn about.
+
   services.upower = {
     enable = true;
     percentageLow = 15;
     percentageCritical = 7;
     percentageAction = 4;
-    criticalPowerAction = "PowerOff";
+    # At 4 % write the session to disk rather than throw it away (on 2026-12-17 "PowerOff"
+    # here ended a running session one second after the laptop was unlocked at 1 %).
+    criticalPowerAction = "Hibernate";
   };
+
+  # Hibernation needs no resume= on the kernel command line here: systemd-sleep records where
+  # the image is (/swap/swapfile on the encrypted btrfs) in the HibernateLocation EFI variable
+  # and the systemd initrd resumes from it once the disk is unlocked. The swap file is 8 GiB
+  # for 16 GiB of RAM (vars.nix swapSize); logind refuses to hibernate when the memory in use
+  # would not fit, and the callers below then fall back to plain suspend.
+  #
+  # suspend-then-hibernate with no HibernateDelaySec: the laptop sleeps (s2idle, about 0.4 W,
+  # 1 % an hour) for as long as the battery lasts, systemd wakes it briefly by RTC alarm to
+  # look at the charge, and hibernates when 5 % is left.
 
   # Balanced / power-saver / performance profiles. nixos-hardware's Surface README advises
   # against TLP, and thermald (from the Surface profile) already handles the thermals.
   services.power-profiles-daemon.enable = true;
 
   # The shared niri config (modules/desktop/niri/input.nix) says `disable-power-key-handling` (on the desktop the key powers
-  # off through logind), so logind decides here as well: the key and the lid suspend.
+  # off through logind), so logind decides here as well: the key and the lid put it to sleep.
   services.logind.settings.Login = {
-    HandlePowerKey = "suspend";
+    HandlePowerKey = "suspend-then-hibernate";
     HandlePowerKeyLongPress = "poweroff";
-    HandleLidSwitch = "suspend";
+    HandleLidSwitch = "suspend-then-hibernate";
     HandleLidSwitchExternalPower = "suspend";
     HandleLidSwitchDocked = "ignore";
   };

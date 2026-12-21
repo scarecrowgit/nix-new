@@ -1,4 +1,4 @@
-{ hostVars, inputs, pkgs, lib, ... }:
+{ config, hostVars, inputs, pkgs, lib, ... }:
 
 {
   imports = [
@@ -15,6 +15,7 @@
     ./disko.nix
     ./surface.nix
     ./power.nix
+    ./lid-wake.nix
     ./face.nix
     ./touch.nix
     ./remote-build.nix
@@ -42,6 +43,18 @@
     enable = true;
     wifi.powersave = true;
   };
+
+  # iPhone tethering over the cable: with usbmuxd running, plugging the phone in (Personal
+  # Hotspot on, "Trust this computer" once) brings up an ethernet link that NetworkManager
+  # prefers over Wi-Fi (metric 100 against 600). That leaves the one Wi-Fi radio free for a
+  # LAN without internet. idevicepair (libimobiledevice) is there to check or redo the trust.
+  services.usbmuxd.enable = true;
+  # The module starts it as `usbmuxd -U usbmux -v`, which forks into the background (checked
+  # 2026-12-20 on usbmuxd 1.1.1+date=2025-12-06); a Type=simple unit then counts as finished
+  # and systemd kills what is left of it. -f keeps the daemon in the foreground.
+  systemd.services.usbmuxd.serviceConfig.ExecStart = lib.mkForce
+    "${config.services.usbmuxd.package}/bin/usbmuxd -U ${config.services.usbmuxd.user} -f";
+  environment.systemPackages = [ pkgs.libimobiledevice ];
 
   hardware.graphics.enable = true;
   hardware.bluetooth.enable = true;
