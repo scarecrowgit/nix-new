@@ -1,4 +1,4 @@
--- ashd colourschemes for Neovim / LazyVim: `:colorscheme ashd-ash` ... `ashd-dusk`.
+-- ashd colourschemes for Neovim / LazyVim: `:colorscheme ashd-ash` ... `ashd-lumen`.
 --
 -- Every colour is read from the palette `ashd theme apply` generates from the design
 -- tokens (lua/ashd/palette.lua); this file holds the mapping only, as drawn on the board

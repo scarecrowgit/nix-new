@@ -4,7 +4,7 @@
 --
 -- Run by `cargo test -p ashd-tokens --test nvim_themes` (which renders the generated palette into
 -- $ASHD_STATE_DIR first and isolates HOME / XDG_*). For every theme: `:colorscheme ashd-<t>`
--- loads without error, the key groups resolve to the board's `D[theme]` values, the 16
+-- loads without error, the key groups resolve to the board's `D[theme]` values (Lumen: tokens.json), the 16
 -- terminal colours equal a0..a15, the lualine theme has the board's mode colours. With an alt
 -- file (a palette whose `current` is another theme) it then checks the live switch: the
 -- running instance recolours itself when generated/nvim.lua is replaced.
@@ -24,7 +24,26 @@ local html = read(board_path)
 local json = html:match("const D = (%b{})")
 assert(json, "const D not found in the board")
 local D = vim.json.decode(json)
-local themes = { "ash", "ink", "midnight", "moss", "dusk" }
+local themes = { "ash", "ink", "midnight", "moss", "lumen" }
+
+-- Lumen came after the board (desk-10): its expected values are the generated palette
+-- (tokens.json), so for it this checks the group mapping, not the colours themselves.
+for _, theme in ipairs(themes) do
+  if not D[theme] then
+    local gen = assert(require("ashd.palette").read(), "no generated palette").themes[theme]
+    assert(gen, "generated palette lacks " .. theme)
+    local d = {}
+    for key, value in pairs(gen) do
+      if key ~= "ansi" then
+        d["c_" .. key] = value
+      end
+    end
+    for i, value in ipairs(gen.ansi) do
+      d["a" .. (i - 1)] = value
+    end
+    D[theme] = d
+  end
+end
 
 local function hex(n)
   return n and string.format("#%06X", n) or nil

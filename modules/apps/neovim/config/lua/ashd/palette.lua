@@ -6,7 +6,7 @@
 -- No colour literal lives in this config: without that file there is no ashd colourscheme.
 local M = {}
 
-M.names = { "ash", "ink", "midnight", "moss", "dusk" }
+M.names = { "ash", "ink", "midnight", "moss", "lumen" }
 
 --- $ASHD_STATE_DIR, else $XDG_STATE_HOME/ashd, else ~/.local/state/ashd.
 function M.state_dir()

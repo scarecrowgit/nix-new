@@ -1,5 +1,5 @@
 return {
-  -- ashd colourschemes (:colorscheme ashd-ash ... ashd-dusk, colors/ashd-*.lua; highlight
+  -- ashd colourschemes (:colorscheme ashd-ash ... ashd-lumen, colors/ashd-*.lua; highlight
   -- groups in lua/ashd/init.lua; the palettes come from `ashd theme apply`, no network).
   -- Starts the one `ashd theme set` chose and follows later switches in this running nvim.
   {
