@@ -17,7 +17,8 @@
 #   meetrec last           path of the newest meeting directory
 #   meetrec transcribe DIR (re)transcribe a meeting directory
 #   meetrec setup          download the models now
-#   meetrec watch          start/stop automatically while a Zoom meeting is open
+#   meetrec watch          when a Zoom meeting opens, ask (a notification with buttons)
+#                          whether to record it; a recording it starts stops with the meeting
 #
 # Environment: MEETREC_DIR (default ~/Meetings); MEETREC_ME, the name my own phrases
 # get (the package sets the default); MEETREC_SPEAKERS=N when the number
@@ -35,6 +36,7 @@ SEG_MODEL="$DATA_DIR/sherpa-onnx-pyannote-segmentation-3-0/model.onnx"
 EMB_MODEL="$DATA_DIR/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
 VAD_MODEL="$DATA_DIR/silero_vad.onnx"
 STATE="${XDG_RUNTIME_DIR:-/tmp}/meetrec.current"
+ASK="${XDG_RUNTIME_DIR:-/tmp}/meetrec.ask"
 REC_UNIT=meetrec-rec
 RELEASES=https://github.com/k2-fsa/sherpa-onnx/releases/download
 
@@ -413,20 +415,68 @@ zoom_in_call() {
       and ((.info.props["media.class"] // "") | test("^Stream/(Input|Output)/Audio")))' >/dev/null
 }
 
+# The question "record this meeting?": a notification with two buttons. notify-send
+# waits for the answer in the background; it prints the notification id, then the
+# chosen action (nothing when the notification is closed without one) into $ASK.
+ask_record() {
+  rm -f "$ASK" "$ASK.part"
+  { notify-send -a meetrec -i audio-input-microphone -u critical -t 0 -p \
+      -A rec="Записывать" -A skip="Не записывать" \
+      "Встреча в Zoom" "Записать и расшифровать?" >"$ASK.part" 2>/dev/null || true
+    # Gone when ask_close took the question back.
+    mv -f "$ASK.part" "$ASK" 2>/dev/null || true; } &
+}
+
+# The answer: rec, skip (also a dismissed question) or nothing yet.
+ask_answer() {
+  [[ -e "$ASK" ]] || return 0
+  [[ "$(sed -n 2p "$ASK")" == rec ]] && echo rec || echo skip
+}
+
+# Take back a question nobody answered (the meeting ended, a recording began by hand).
+ask_close() {
+  local id
+  id="$(sed -n 1p "$ASK.part" 2>/dev/null)"
+  [[ "$id" =~ ^[0-9]+$ ]] && busctl --user call org.freedesktop.Notifications \
+    /org/freedesktop/Notifications org.freedesktop.Notifications CloseNotification u "$id" \
+    >/dev/null 2>&1
+  rm -f "$ASK" "$ASK.part"
+}
+
 cmd_watch() {
-  local seen=0 gone=0 auto=0
+  # asked: 0 not yet for this meeting, 1 the question is up, 2 answered.
+  local seen=0 gone=0 auto=0 asked=0 answer
   # A rebuild restarts the watcher mid-meeting; a Zoom recording it finds running is
   # one an earlier watcher started, so it is still stopped when the meeting ends.
   if recording && [[ "$(cat "$STATE" 2>/dev/null)" == *_zoom ]]; then auto=1; fi
+  trap 'ask_close; exit 0' TERM INT
   log "watching for Zoom meetings"
   while sleep 3; do
     if zoom_in_call; then
       gone=0; seen=$((seen + 1))
-      if ((seen >= 3)) && ! recording; then cmd_start zoom; auto=1; fi
+      if ((seen >= 3 && asked == 0)); then
+        if recording; then asked=2; else ask_record; asked=1; fi
+      elif ((asked == 1)); then
+        answer="$(ask_answer)"
+        if [[ "$answer" == rec ]]; then
+          recording || { cmd_start zoom; auto=1; }
+          asked=2
+        elif [[ -n "$answer" ]]; then
+          log "not recording this meeting"; asked=2
+        elif recording; then
+          ask_close; asked=2
+        fi
+      fi
     else
       seen=0; gone=$((gone + 1))
-      # Only stop what the watcher started; a manual recording is left alone.
-      if ((auto && gone >= 7)) && recording; then cmd_stop; auto=0; fi
+      if ((gone >= 7)); then
+        # The meeting is over: the next one is asked about again.
+        ((asked == 1)) && ask_close
+        asked=0
+        # Only stop what the watcher started; a manual recording is left alone.
+        if ((auto)) && recording; then cmd_stop; fi
+        auto=0
+      fi
       recording || auto=0
     fi
   done
