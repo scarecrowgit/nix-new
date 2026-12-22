@@ -2,10 +2,10 @@
 #
 # The niri fork handles the multi-finger touchscreen gestures itself (ASHD-FORK.md, "Touchpad
 # and touchscreen gestures"): three fingers pan a canvas or scroll the strip and switch
-# workspaces, a pinch zooms a canvas, four fingers resize the window under them, one finger on
-# the empty canvas pans it. What it leaves alone are one-finger swipes that start at a screen
-# edge; those come from lisgd, which reads the touchscreen through libinput and runs a command
-# per gesture.
+# workspaces, a pinch zooms a canvas, four fingers open and close the overview (up, down) or
+# switch workspaces (left, right), one finger on the empty canvas pans it. What it leaves alone
+# are one-finger swipes that start at a screen edge; those come from lisgd, which reads the
+# touchscreen through libinput and runs a command per gesture.
 #
 # lisgd only listens (it does not grab the device), so it must not repeat a gesture the
 # compositor already acts on: the three- and four-finger swipes it had before the fork learned
