@@ -1,8 +1,9 @@
 -- Lumen — Neovim colourscheme
 -- ~/.config/nvim/colors/lumen.lua, then :colorscheme lumen
 --
--- Code is monochrome in four steps of brightness. The spectrum appears only
--- as marks: gutter dots, git bars and undercurls. Never on text.
+-- Code is monochrome in four steps of brightness, with two hues for literal
+-- values: strings are teal, numbers and constants amber. The rest of the
+-- spectrum appears only as marks: gutter dots, git bars and undercurls.
 
 vim.cmd("highlight clear")
 if vim.fn.exists("syntax_on") == 1 then
@@ -23,8 +24,8 @@ local c = {
   line3 = "#5A5A5A",
   strong = "#FFFFFF", -- step 1: keywords, functions
   ink = "#EDEDED",
-  code = "#D4D4D4", -- step 2: identifiers, types, constants
-  muted = "#A1A1A1", -- step 3: strings
+  code = "#D4D4D4", -- step 2: identifiers, types
+  muted = "#A1A1A1", -- step 3: attributes, quotes
   subtle = "#808080", -- step 4: comments, punctuation
   violet = "#9B87F5",
   blue = "#5B9DFF",
@@ -112,14 +113,14 @@ local groups = {
   Identifier = { fg = c.code },
   Type = { fg = c.code },
   Typedef = { fg = c.code },
-  Constant = { fg = c.code },
-  Number = { fg = c.code },
-  Float = { fg = c.code },
-  Boolean = { fg = c.strong },
-  String = { fg = c.muted },
-  Character = { fg = c.muted },
+  Constant = { fg = c.amber },
+  Number = { fg = c.amber },
+  Float = { fg = c.amber },
+  Boolean = { fg = c.amber },
+  String = { fg = c.teal },
+  Character = { fg = c.teal },
   Special = { fg = c.code },
-  SpecialChar = { fg = c.code },
+  SpecialChar = { fg = c.amber },
   SpecialComment = { fg = c.muted, italic = true },
   Operator = { fg = c.subtle },
   Delimiter = { fg = c.subtle },
@@ -138,16 +139,16 @@ local groups = {
   ["@parameter"] = { fg = c.code },
   ["@field"] = { fg = c.code },
   ["@property"] = { fg = c.code },
-  ["@constant"] = { fg = c.code },
-  ["@constant.builtin"] = { fg = c.strong },
-  ["@constant.macro"] = { fg = c.code },
+  ["@constant"] = { link = "Constant" },
+  ["@constant.builtin"] = { link = "Constant" },
+  ["@constant.macro"] = { link = "Constant" },
   ["@module"] = { fg = c.code },
   ["@namespace"] = { fg = c.code },
   ["@string"] = { link = "String" },
-  ["@string.escape"] = { fg = c.code },
-  ["@string.regexp"] = { fg = c.code },
-  ["@string.special"] = { fg = c.code },
-  ["@string.special.url"] = { fg = c.muted, underline = true },
+  ["@string.escape"] = { fg = c.amber },
+  ["@string.regexp"] = { fg = c.amber },
+  ["@string.special"] = { link = "String" },
+  ["@string.special.url"] = { fg = c.teal, underline = true },
   ["@character"] = { link = "Character" },
   ["@boolean"] = { link = "Boolean" },
   ["@number"] = { link = "Number" },
@@ -199,6 +200,7 @@ local groups = {
   ["@lsp.type.function"] = { link = "Function" },
   ["@lsp.type.method"] = { link = "Function" },
   ["@lsp.type.macro"] = { link = "Macro" },
+  ["@lsp.type.enumMember"] = { link = "Constant" },
   ["@lsp.type.operator"] = { link = "Operator" },
   ["@lsp.mod.deprecated"] = { strikethrough = true },
   LspReferenceText = { bg = c.line1 },

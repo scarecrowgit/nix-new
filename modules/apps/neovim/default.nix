@@ -10,29 +10,93 @@ let
     paths =
       (pkgs.vimPlugins.nvim-treesitter.withPlugins (
         p: with p; [
+          astro
+          awk
           bash
           c
+          caddy
+          cmake
+          comment
+          cpp
           css
+          csv
+          desktop
           diff
+          dockerfile
+          editorconfig
+          fish
+          git_config
+          git_rebase
+          gitattributes
+          gitcommit
+          gitignore
+          glsl
+          go
+          gomod
+          gosum
+          gotmpl
+          gowork
+          graphql
+          hcl
+          helm
           html
+          http
+          hyprlang
+          ini
+          java
           javascript
+          jinja
+          jinja_inline
+          jq
           jsdoc
           json
+          json5
+          just
+          kdl
+          kotlin
+          latex
           lua
           luadoc
+          luap
+          make
           markdown
           markdown_inline
+          mermaid
+          nginx
           nix
+          passwd
+          php
+          printf
+          prisma
+          promql
+          properties
+          proto
           python
           query
           regex
+          requirements
+          ron
+          ruby
           rust
+          scss
+          sql
+          ssh_config
+          strace
+          svelte
+          swift
+          terraform
           toml
+          tsv
           tsx
           typescript
+          udev
           vim
           vimdoc
+          vue
+          xml
           yaml
+          zig
+          zsh
         ]
       )).dependencies
       # bases that the javascript, typescript and html queries inherit from

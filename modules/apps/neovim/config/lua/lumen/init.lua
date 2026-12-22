@@ -86,7 +86,15 @@ function M.setup()
   -- The tab row also carries the explorer's heading; the statusline is the last row (noice
   -- draws the command line)
   vim.o.showtabline = 2
-  vim.o.cmdheight = 0
+  -- Only once noice is there: a message during start would otherwise wait for a key
+  vim.api.nvim_create_autocmd("UIEnter", {
+    once = true,
+    callback = function()
+      vim.defer_fn(function()
+        vim.o.cmdheight = 0
+      end, 50)
+    end,
+  })
   vim.o.pumheight = 8
   vim.opt.fillchars:append({ diff = "╱", eob = " " })
 
