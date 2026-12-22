@@ -16,6 +16,15 @@ A running nvim follows `ashd theme set <name>` by itself. LazyVim spec (`lua/plu
 { "LazyVim/LazyVim", optional = true, opts = { colorscheme = function() vim.cmd.colorscheme("ashd-" .. require("ashd").current()) end } }
 ```
 
+With the theme lumen Neovim runs the hand-made `colors/lumen.lua` and its own screens, after the
+board "Lumen — terminal": start screen, gutter and diff, file picker (`lua/lumen/`), and the
+plugin settings for the statusline, tabs, explorer and completion menu
+(`lua/plugins/zz_lumen.lua`). This is decided when Neovim starts; after a live switch to or from
+lumen the colours follow at once, the screens at the next start.
+
+Treesitter parsers and queries come from nixpkgs (`../default.nix`,
+`lua/config/treesitter.lua`); add a language to the list there.
+
 Check: `cargo test -p ashd-tokens --test nvim_themes` (headless nvim against the board).
 
 ## Features

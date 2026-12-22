@@ -1,8 +1,9 @@
 -- Lumen — Neovim colourscheme
 -- ~/.config/nvim/colors/lumen.lua, then :colorscheme lumen
 --
--- Code is monochrome in four steps of brightness. The spectrum appears only
--- as marks: gutter dots, git bars and undercurls. Never on text.
+-- Code is monochrome in four steps of brightness, with two hues for literal
+-- values: strings are teal, numbers and constants amber. The rest of the
+-- spectrum appears only as marks: gutter dots, git bars and undercurls.
 
 vim.cmd("highlight clear")
 if vim.fn.exists("syntax_on") == 1 then
@@ -11,6 +12,8 @@ end
 vim.o.termguicolors = true
 vim.o.background = "dark"
 vim.g.colors_name = "lumen"
+-- lualine must not keep the theme of the previous colourscheme
+package.loaded["lualine.themes.ashd"] = nil
 
 local c = {
   surface0 = "#0A0A0A",
@@ -21,8 +24,8 @@ local c = {
   line3 = "#5A5A5A",
   strong = "#FFFFFF", -- step 1: keywords, functions
   ink = "#EDEDED",
-  code = "#D4D4D4", -- step 2: identifiers, types, constants
-  muted = "#A1A1A1", -- step 3: strings
+  code = "#D4D4D4", -- step 2: identifiers, types
+  muted = "#A1A1A1", -- step 3: attributes, quotes
   subtle = "#808080", -- step 4: comments, punctuation
   violet = "#9B87F5",
   blue = "#5B9DFF",
@@ -110,14 +113,14 @@ local groups = {
   Identifier = { fg = c.code },
   Type = { fg = c.code },
   Typedef = { fg = c.code },
-  Constant = { fg = c.code },
-  Number = { fg = c.code },
-  Float = { fg = c.code },
-  Boolean = { fg = c.strong },
-  String = { fg = c.muted },
-  Character = { fg = c.muted },
+  Constant = { fg = c.amber },
+  Number = { fg = c.amber },
+  Float = { fg = c.amber },
+  Boolean = { fg = c.amber },
+  String = { fg = c.teal },
+  Character = { fg = c.teal },
   Special = { fg = c.code },
-  SpecialChar = { fg = c.code },
+  SpecialChar = { fg = c.amber },
   SpecialComment = { fg = c.muted, italic = true },
   Operator = { fg = c.subtle },
   Delimiter = { fg = c.subtle },
@@ -136,16 +139,16 @@ local groups = {
   ["@parameter"] = { fg = c.code },
   ["@field"] = { fg = c.code },
   ["@property"] = { fg = c.code },
-  ["@constant"] = { fg = c.code },
-  ["@constant.builtin"] = { fg = c.strong },
-  ["@constant.macro"] = { fg = c.code },
+  ["@constant"] = { link = "Constant" },
+  ["@constant.builtin"] = { link = "Constant" },
+  ["@constant.macro"] = { link = "Constant" },
   ["@module"] = { fg = c.code },
   ["@namespace"] = { fg = c.code },
   ["@string"] = { link = "String" },
-  ["@string.escape"] = { fg = c.code },
-  ["@string.regexp"] = { fg = c.code },
-  ["@string.special"] = { fg = c.code },
-  ["@string.special.url"] = { fg = c.muted, underline = true },
+  ["@string.escape"] = { fg = c.amber },
+  ["@string.regexp"] = { fg = c.amber },
+  ["@string.special"] = { link = "String" },
+  ["@string.special.url"] = { fg = c.teal, underline = true },
   ["@character"] = { link = "Character" },
   ["@boolean"] = { link = "Boolean" },
   ["@number"] = { link = "Number" },
@@ -197,6 +200,7 @@ local groups = {
   ["@lsp.type.function"] = { link = "Function" },
   ["@lsp.type.method"] = { link = "Function" },
   ["@lsp.type.macro"] = { link = "Macro" },
+  ["@lsp.type.enumMember"] = { link = "Constant" },
   ["@lsp.type.operator"] = { link = "Operator" },
   ["@lsp.mod.deprecated"] = { strikethrough = true },
   LspReferenceText = { bg = c.line1 },
@@ -236,7 +240,7 @@ local groups = {
   DiagnosticDeprecated = { strikethrough = true },
 
   -- Diff and git: surfaces for lines, spectrum only for the gutter bar
-  DiffAdd = { fg = c.ink, bg = c.line1 },
+  DiffAdd = { bg = c.line1 },
   DiffChange = { bg = c.surface2 },
   DiffText = { fg = c.strong, bg = c.line2, bold = true },
   DiffDelete = { fg = c.subtle, bg = c.surface1 },
@@ -364,9 +368,70 @@ local groups = {
   TelescopeNormal = { fg = c.muted, bg = c.surface1 },
   TelescopeBorder = { fg = c.line2, bg = c.surface1 },
   TelescopeTitle = { fg = c.subtle },
-  TelescopeSelection = { fg = c.strong, bg = c.line1 },
+  TelescopePreviewTitle = { fg = c.muted, bg = c.surface1 },
+  TelescopePromptNormal = { fg = c.strong, bg = c.surface1 },
+  TelescopePromptPrefix = { fg = c.subtle },
+  TelescopePromptCounter = { fg = c.subtle },
+  TelescopeResultsNormal = { fg = c.ink, bg = c.surface1 },
+  TelescopePreviewNormal = { fg = c.code, bg = c.surface1 },
+  TelescopeSelection = { bg = c.surface2 },
+  TelescopeSelectionCaret = { fg = c.strong, bg = c.surface2 },
   TelescopeMatching = { fg = c.strong, bold = true, underline = true },
 }
+
+-- The editor's own screens (lua/lumen, lua/plugins/zz_lumen.lua)
+for name, spec in pairs({
+  -- start screen
+  LumenStartItem = { fg = c.ink },
+  LumenStartSelected = { fg = c.strong, bold = true },
+  LumenStartFile = { fg = c.code },
+  LumenStartKey = { fg = c.subtle },
+  LumenNoCursor = { blend = 100, nocombine = true },
+  -- gutter: the number on the shade of its line
+  LumenNr = { fg = c.subtle },
+  LumenNrCursor = { fg = c.strong, bg = c.surface1, bold = true },
+  LumenNrAdd = { fg = c.muted, bg = c.line1 },
+  LumenNrChange = { fg = c.subtle, bg = c.surface2 },
+  LumenNrGone = { fg = c.subtle, bg = c.surface1 },
+  -- diff
+  LumenDiffFill = { fg = c.line2, bg = c.surface0 },
+  LumenDiffGone = { fg = c.subtle, bg = c.surface1 },
+  LumenBarName = { fg = c.strong, bg = c.surface0 },
+  LumenBarSide = { fg = c.subtle, bg = c.surface0 },
+  -- one dot per changed file, in the explorer and the picker
+  LumenDotChanged = { fg = c.blue },
+  LumenDotStaged = { fg = c.teal },
+  LumenDotUntracked = { fg = c.amber },
+  LumenDotConflict = { fg = c.coral },
+  LumenExplorerTitle = { fg = c.subtle, bg = c.surface0 },
+  LumenExplorerCurrent = { fg = c.strong },
+  NeoTreeFileName = { fg = c.muted },
+  NeoTreeWinSeparator = { fg = c.line1, bg = c.surface0 },
+  NeoTreeEndOfBuffer = { fg = c.surface0, bg = c.surface0 },
+  -- picker
+  LumenBackdrop = { bg = c.surface0 },
+  LumenPickerDir = { fg = c.subtle },
+  -- nvim-cmp
+  LumenMenu = { fg = c.muted, bg = c.surface1 },
+  LumenMenuSelected = { fg = c.strong, bg = c.line1 },
+  CmpItemAbbr = { fg = c.muted },
+  CmpItemAbbrMatch = { fg = c.strong, bold = true },
+  CmpItemAbbrMatchFuzzy = { fg = c.strong, bold = true },
+  CmpItemAbbrDeprecated = { fg = c.subtle, strikethrough = true },
+  CmpItemKind = { fg = c.muted },
+  CmpItemMenu = { fg = c.subtle },
+}) do
+  groups[name] = spec
+end
+
+-- nvim-notify: grey box and words, the level is only the colour of the icon
+for level, colour in pairs({ ERROR = c.coral, WARN = c.amber, INFO = c.blue, DEBUG = c.subtle, TRACE = c.violet }) do
+  groups["Notify" .. level .. "Border"] = { fg = c.line2 }
+  groups["Notify" .. level .. "Icon"] = { fg = colour }
+  groups["Notify" .. level .. "Title"] = { fg = c.strong }
+  groups["Notify" .. level .. "Body"] = { fg = c.muted }
+end
+groups.NotifyBackground = { bg = c.surface0 }
 
 -- Icons stay monochrome, whatever the file type
 for _, name in ipairs({ "Azure", "Blue", "Cyan", "Green", "Grey", "Orange", "Purple", "Red", "Yellow" }) do
