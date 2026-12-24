@@ -1,4 +1,4 @@
--- The palettes of all five ashd themes. `ashd theme apply` writes them (tokens.json, every
+-- The palettes of the ashd themes. `ashd theme apply` writes them (tokens.json, every
 -- colour of the board det-14) to <state>/generated/nvim.lua, a data module:
 --
 --   return { current = "ash", themes = { ash = { bg = "#..", ..., ansi = { ... } }, ... } }
@@ -6,7 +6,7 @@
 -- No colour literal lives in this config: without that file there is no ashd colourscheme.
 local M = {}
 
-M.names = { "ash", "ink", "midnight", "moss", "lumen" }
+M.names = { "ash", "lumen" }
 
 --- $ASHD_STATE_DIR, else $XDG_STATE_HOME/ashd, else ~/.local/state/ashd.
 function M.state_dir()
@@ -21,7 +21,9 @@ function M.path()
   return M.dir() .. "/nvim.lua"
 end
 
---- Read the generated module again (never cached: a theme switch rewrites it).
+--- Read the generated module again (never cached: a theme switch rewrites it). A file from
+--- before a theme was removed (nvim unchecked in the theme switcher: nothing rewrites it) can
+--- still name that theme as the current one: that is ash then.
 ---@return table|nil data
 ---@return string|nil err
 function M.read(path)
@@ -31,6 +33,9 @@ function M.read(path)
   end
   if type(data) ~= "table" or type(data.themes) ~= "table" or type(data.current) ~= "string" then
     return nil, "unexpected content in " .. (path or M.path())
+  end
+  if not vim.tbl_contains(M.names, data.current) then
+    data.current = "ash"
   end
   return data
 end

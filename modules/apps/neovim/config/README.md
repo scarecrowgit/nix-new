@@ -4,7 +4,7 @@ A modern Neovim configuration with yazi integration, the ashd colourschemes, and
 
 ## ashd colourschemes
 
-`:colorscheme ashd-ash | ashd-ink | ashd-midnight | ashd-moss | ashd-lumen` (`ashd` = the one
+`:colorscheme ashd-ash | ashd-lumen` (`ashd` = the one
 `ashd theme set` chose). `lua/ashd/init.lua` maps the palette to highlight groups (UI, syntax,
 treesitter, LSP semantic tokens, diagnostics, snacks, blink.cmp, which-key, bufferline,
 gitsigns, flash, noice, lazy, mini.icons, neo-tree, ...); the palettes are generated from the

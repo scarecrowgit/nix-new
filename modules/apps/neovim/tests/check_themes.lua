@@ -24,7 +24,7 @@ local html = read(board_path)
 local json = html:match("const D = (%b{})")
 assert(json, "const D not found in the board")
 local D = vim.json.decode(json)
-local themes = { "ash", "ink", "midnight", "moss", "lumen" }
+local themes = { "ash", "lumen" }
 
 -- Lumen came after the board (desk-10): its expected values are the generated palette
 -- (tokens.json), so for it this checks the group mapping, not the colours themselves.
@@ -274,22 +274,35 @@ end
 
 -- live switch: replacing generated/nvim.lua recolours the running instance
 if alt then
-  vim.cmd.colorscheme("ashd-ash")
+  vim.cmd.colorscheme(ashd.scheme("lumen"))
   ashd.watch()
   local target = require("ashd.palette").path()
   vim.defer_fn(function()
     assert(os.rename(alt, target))
   end, 100)
   local switched = vim.wait(3000, function()
-    return vim.g.colors_name == "ashd-ink"
+    return vim.g.colors_name == "ashd-ash"
   end, 20)
   checked = checked + 1
   if not switched then
     failures[#failures + 1] = "live switch: still " .. tostring(vim.g.colors_name) .. " 3 s after the palette file changed"
   else
-    expect("ink", "Normal", "bg", "c_bg")
-    expect("ink", "CursorLineNr", "fg", "c_accent")
-    rows[#rows + 1] = "LIVE ashd-ash -> ashd-ink on file change: ok"
+    expect("ash", "Normal", "bg", "c_bg")
+    expect("ash", "CursorLineNr", "fg", "c_accent")
+    rows[#rows + 1] = "LIVE lumen -> ashd-ash on file change: ok"
+  end
+end
+
+-- a palette file whose `current` is a theme that was removed since
+do
+  local stale = vim.fn.tempname()
+  vim.fn.writefile({ 'return { current = "dusk", themes = { ash = {}, dusk = {} } }' }, stale)
+  local data = require("ashd.palette").read(stale)
+  checked = checked + 1
+  if data and data.current == "ash" then
+    rows[#rows + 1] = "STALE current -> ash: ok"
+  else
+    failures[#failures + 1] = "a removed theme in the palette file is not replaced by ash"
   end
 end
 
