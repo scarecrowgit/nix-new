@@ -134,6 +134,27 @@
         "type": "github"
       }
     },
+    "gaze": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797090124,
+        "narHash": "sha256-KpwP9gBh0RqTn9jWu9FALAEC/HK5veU0HgN+anQipXM=",
+        "owner": "GunduLabs",
+        "repo": "gaze",
+        "rev": "b85c884c7bddbb7b0c8b684f4f5a27d70fda3a30",
+        "type": "github"
+      },
+      "original": {
+        "owner": "GunduLabs",
+        "ref": "v0.6.2",
+        "repo": "gaze",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -313,6 +334,7 @@
         "crane": "crane",
         "disko": "disko",
         "fm-src": "fm-src",
+        "gaze": "gaze",
         "home-manager": "home-manager",
         "jcode-desktop-src": "jcode-desktop-src",
         "jcode-src": "jcode-src",

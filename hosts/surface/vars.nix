@@ -35,5 +35,12 @@
     # For sudo and polkit the face is accepted only this long after the password was last
     # typed there (and not at all after a reboot until it has been typed once). 8 hours.
     passwordEverySeconds = 8 * 3600;
+    # Who answers in PAM (lock screen, sudo, polkit): "howdy" or "gaze". Gaze is on trial:
+    # while `gaze` is true its daemon and the `gaze` CLI are installed next to Howdy, so a
+    # face can be enrolled and measured with `gaze test` before Gaze guards anything.
+    # `gazeCamera` is the front camera's USB id; Gaze finds the mono (IR) node of it itself.
+    backend = "howdy";
+    gaze = true;
+    gazeCamera = "usb:045e:0990";
   };
 }

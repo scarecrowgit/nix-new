@@ -139,6 +139,37 @@ Howdy стоит как `sufficient`: лицо пускает, пароль ра
 в строке подсказки. Без Howdy в стеке (ПК) всё как раньше, только PAM начинает с первой
 клавиши: поле, Enter, разблокировка.
 
+### Проба Gaze
+
+Howdy узнаёт редко (по журналу `pam_howdy` за 16–23.12.2026: 43 входа и 68 таймаутов), и в
+новом месте лицо приходится записывать заново. На замену пробуется
+[Gaze](https://github.com/GunduLabs/gaze): демон с загруженными моделями, цветная камера
+вместе с ИК, проверка живости, шаблоны лица зашифрованы через TPM.
+
+Пока `face.backend = "howdy"` (в `vars.nix`), Gaze только установлен рядом (`face.gaze`):
+экран блокировки, `sudo` и polkit по-прежнему спрашивают Howdy, файлы `/etc/pam.d/*` те же.
+
+1. `gaze doctor`: камеры, TPM, демон. Модели демон скачивает сам при первом запуске, в
+   `/var/cache/gaze`.
+2. `gaze add-face default`: записать лицо (обеими камерами). `gaze list-faces` должен
+   показать `[RGB]` и `[IR]`.
+3. `gaze test`: проверка без PAM, тем же кодом, что пойдёт в экран блокировки. Подробности
+   попытки: `journalctl -u gazed`.
+
+Режим меняется в `/etc/gaze/config.toml` (он редактируемый, из `face.nix` только засеян),
+затем `sudo systemctl restart gazed`:
+
+| Режим | Что поменять |
+| --- | --- |
+| обе камеры, в темноте хватит ИК | как есть: `[security] level = "high"` |
+| только ИК | `[cameras] rgb = ""` |
+| строго обе | `[security] level = "custom"`, `detector = "accurate"`, `recognizer = "accurate"`, `rgb_threshold = 0.5`, `ir_threshold = 0.5`, `hybrid_policy = "and"` |
+
+`face.backend = "gaze"` переводит на Gaze экран блокировки, `sudo` и polkit (правило
+«свежего пароля» остаётся; после лица для `sudo` Gaze просит Enter). Вернуть Howdy:
+`backend = "howdy"`. Убрать Gaze совсем: `face.gaze = false` и
+`sudo rm -rf /var/lib/gaze /var/cache/gaze /etc/gaze`.
+
 ## Обновления
 
 С ПК (основной путь, ядро не пересобирается на ноуте):

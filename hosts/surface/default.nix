@@ -4,6 +4,8 @@
   imports = [
     inputs.home-manager.nixosModules.home-manager
     inputs.disko.nixosModules.disko
+    # services.gaze and security.pam.services.<name>.gaze, used by ./face.nix.
+    inputs.gaze.nixosModules.default
 
     # The same base, apps and ashd desktop as Ivant-main.
     ../../modules/base

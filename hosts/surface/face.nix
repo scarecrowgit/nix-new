@@ -19,10 +19,19 @@
 # ashd.greeter.face, modules/desktop/session.nix). The tty takes the password only, and for
 # sudo and polkit the face counts only for a while after the password was last typed (the
 # rule phones use): see security.pam.services below.
+#
+# Gaze (github:GunduLabs/gaze, the flake input `gaze`, its module imported in ./default.nix)
+# is on trial as Howdy's replacement: a daemon with the models loaded, the colour camera
+# next to the IR one, a liveness check, templates sealed by the TPM. `face.gaze` installs
+# its daemon and CLI; `face.backend` says which of the two the PAM rules below call. With
+# "howdy" there the PAM files are the same as without Gaze, so `gaze add-face` and
+# `gaze test` can be tried with nothing at stake (README, "Проба Gaze").
 { config, hostVars, lib, pkgs, ... }:
 
 let
   face = hostVars.face;
+  # The name of the PAM rule and of its `security.pam.services.<name>.<backend>` options.
+  backend = face.backend;
 
   # See security.pam.services below. Run by pam_exec as root (sudo and polkit's helper are
   # setuid), with PAM_USER in the environment and nothing else to rely on.
@@ -59,8 +68,19 @@ let
   };
 in
 lib.mkIf face.enable {
+  assertions = [
+    {
+      assertion = lib.elem backend [ "howdy" "gaze" ];
+      message = "face.backend is \"howdy\" or \"gaze\", not \"${backend}\".";
+    }
+    {
+      assertion = backend == "gaze" -> face.gaze;
+      message = "face.backend = \"gaze\" needs face.gaze = true.";
+    }
+  ];
+
   services.howdy = {
-    enable = true;
+    enable = backend == "howdy";
     control = "sufficient";
     settings = {
       video = {
@@ -77,6 +97,27 @@ lib.mkIf face.enable {
     };
   };
 
+  services.gaze = lib.mkIf face.gaze {
+    enable = true;
+    # Gaze's own default is sudo and polkit-1. Only the services named below, and only when
+    # it is the backend.
+    pam.defaultServices = [ ];
+    # /etc/gaze/config.toml is seeded from this once and stays editable (`mutableConfig`,
+    # the module's default): the trial switches between IR only, both cameras and strictly
+    # both there, without a rebuild. The rest is Gaze's defaults: colour camera "primary",
+    # liveness on, templates encrypted with the TPM, Enter after the face for sudo.
+    settings = {
+      cameras = {
+        ir = face.gazeCamera;
+        emitter_enabled = false; # the LEDs strobe on their own, see above
+      };
+      # SCRFD-10G + ArcFace ResNet50; both cameras must match unless the colour one is in
+      # the dark. Templates belong to the recogniser: changing to or from low/medium means
+      # enrolling again.
+      security.level = "high";
+    };
+  };
+
   # Howdy's own default would put it in front of every PAM service (su, chsh, passwd,
   # ...). Only these:
   security.pam.howdy.enable = false;
@@ -88,9 +129,13 @@ lib.mkIf face.enable {
   #                     scan: once after a boot, on a key after a log out, on a click on the avatar
   #   login             never: the tty takes the password only
   security.pam.services =
-    { ashd-lock.howdy.enable = true; }
+    { ashd-lock.${backend}.enable = true; }
     // lib.genAttrs [ "sudo" "polkit-1" ] (name: {
-      howdy.enable = true;
+      ${backend}.enable = true;
+      # Gaze puts itself 10 before pam_unix, which leaves no room for `face-fresh pending`
+      # between the two. 100 before it, with the rules below 50 to either side. Unused
+      # while Howdy is the backend.
+      gaze.order = config.security.pam.services.${name}.rules.auth.unix.order - 100;
       # The phone rule: the face only counts for a while after the password was typed.
       # /run/face-fresh/<user> is touched when a password is accepted for sudo or polkit and
       # is gone after a reboot (/run is a tmpfs), so the first sudo after a boot and the first
@@ -105,13 +150,13 @@ lib.mkIf face.enable {
       #   commit  (account)       runs after a successful login: a marker left by `pending`
       #                           means the password did it, so the stamp is renewed
       rules.auth.face-fresh-check = {
-        order = config.security.pam.services.${name}.rules.auth.howdy.order - 50;
+        order = config.security.pam.services.${name}.rules.auth.${backend}.order - 50;
         control = "[success=ignore default=1]";
         modulePath = "${pkgs.linux-pam}/lib/security/pam_exec.so";
         args = [ "quiet" "seteuid" "${faceFresh}/bin/face-fresh" "check" ];
       };
       rules.auth.face-fresh-pending = {
-        order = config.security.pam.services.${name}.rules.auth.howdy.order + 50;
+        order = config.security.pam.services.${name}.rules.auth.${backend}.order + 50;
         control = "optional";
         modulePath = "${pkgs.linux-pam}/lib/security/pam_exec.so";
         args = [ "quiet" "seteuid" "${faceFresh}/bin/face-fresh" "pending" ];

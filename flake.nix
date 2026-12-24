@@ -32,6 +32,13 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The surface host only: face unlock on trial next to Howdy (hosts/surface/face.nix).
+    # A release tag; `follows` builds it against our nixpkgs, so its OpenCV, GStreamer and
+    # ONNX Runtime are the ones the system already has (and its own binary cache is unused).
+    gaze = {
+      url = "github:GunduLabs/gaze/v0.6.2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Official Claude Desktop Linux beta (.deb), repackaged for Nix
     claude-desktop = {
       url = "github:poeck/claude-desktop-nix-flake";
