@@ -155,6 +155,10 @@ Howdy узнаёт редко (по журналу `pam_howdy` за 16–23.12.2
    показать `[RGB]` и `[IR]`.
 3. `gaze test`: проверка без PAM, тем же кодом, что пойдёт в экран блокировки. Подробности
    попытки: `journalctl -u gazed`.
+4. `hosts/surface/gaze-trial.sh <место>` (`desk`, `window`, `dark`, `bed`): 10 попыток
+   подряд с результатом и временем каждой; всё пишется в `~/.local/state/gaze-trial.tsv`, а
+   `gaze-trial.sh --summary` сводит таблицу по режимам и местам. Подделки (фото на телефоне,
+   распечатка) записывать местом `spoof-phone`, `spoof-print`: там каждое `ok` это провал.
 
 Режим меняется в `/etc/gaze/config.toml` (он редактируемый, из `face.nix` только засеян),
 затем `sudo systemctl restart gazed`:
