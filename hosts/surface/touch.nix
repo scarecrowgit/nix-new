@@ -31,8 +31,12 @@ in
 {
   # The touchscreen is iptsd's virtual device (the real one only feeds iptsd); it has no
   # by-id/by-path link and its event number can change, so give it a fixed name.
+  #
+  # iptsd restarts on every resume and makes a new virtual device. lisgd does not notice: it
+  # keeps running with no device open. So the device is a systemd unit as well, and it starts
+  # lisgd each time it appears (the unit below stops with it).
   services.udev.extraRules = ''
-    SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="IPTSD Virtual Touchscreen*", SYMLINK+="input/touchscreen"
+    SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="IPTSD Virtual Touchscreen*", SYMLINK+="input/touchscreen", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="lisgd.service"
   '';
 
   # Reading /dev/input/event* needs the `input` group (default.nix adds it).
@@ -40,7 +44,11 @@ in
     description = "Touchscreen gestures (lisgd)";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
-    after = [ "niri.service" "graphical-session.target" ];
+    after = [ "niri.service" "graphical-session.target" "dev-input-touchscreen.device" ];
+    # Stopped when the device goes away, started again by the udev rule above. Not before the
+    # session is up: without WAYLAND_DISPLAY lisgd exits at once.
+    bindsTo = [ "dev-input-touchscreen.device" ];
+    requisite = [ "graphical-session.target" ];
     # The commands need NIRI_SOCKET and WAYLAND_DISPLAY from the user manager's environment,
     # imported by the niri session before graphical-session.target (as for ashd-shell).
     enableDefaultPath = false;
