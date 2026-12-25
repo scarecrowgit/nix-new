@@ -32,7 +32,7 @@ machine.
 | --- | --- |
 | the same on both | `modules/`, `packages/`, `ashd/` |
 | for one machine | `hosts/surface/` or `hosts/Ivant-main/` |
-| shared, with different values | an option in `modules/`, the values in `hosts/*` (like `ashd.input.swipeGestureBinds`) |
+| shared, with different values | an option in `modules/`, the values in `hosts/*` (like `ashd.power.settings`) |
 
 - Evaluate both hosts, also when the change looks like it is for one: `modules/` reaches both.
 - To try it on the other machine, push the branch, `git fetch` there and
