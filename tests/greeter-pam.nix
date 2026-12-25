@@ -219,6 +219,8 @@ pkgs.testers.runNixOSTest {
   nodes.face = {
     imports = [ common ../hosts/surface/face.nix ];
     services.howdy.package = fakeHowdy;
+    # Whatever the laptop has at the moment: this machine is about the face.
+    ashd.greeter.face.enable = lib.mkForce true;
     environment.etc = lib.mapAttrs' (name: lines: lib.nameValuePair "pam.d/trap-${name}" {
       text = lib.concatLines lines;
     }) traps;
