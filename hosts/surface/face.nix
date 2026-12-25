@@ -15,9 +15,10 @@
 # (LUKS) and SSH stay password/key only (and Howdy aborts by itself over SSH and with the
 # lid closed).
 #
-# The greeter and the tty take the password only, and for sudo and polkit the face counts
-# only for a while after the password was last typed (the rule phones use): see
-# security.pam.services below.
+# The login screen takes the face too, right after a boot (the user's choice, 2026-12-22;
+# ashd.greeter.face, modules/desktop/session.nix). The tty takes the password only, and for
+# sudo and polkit the face counts only for a while after the password was last typed (the
+# rule phones use): see security.pam.services below.
 { config, hostVars, lib, pkgs, ... }:
 
 let
@@ -83,8 +84,9 @@ lib.mkIf face.enable {
   #   ashd-lock         always (the lock screen of a session someone already logged into; it
   #                     starts the check on a key press or after a resume, see README)
   #   sudo, polkit-1    only while the password is "fresh", see below
-  #   login             never. greetd's PAM service is only `substack login`, so this is the
-  #                     greeter and the tty: after a boot the first way in is the password.
+  #   greetd            when the greeter asks for a scan (ashd.greeter.face below): once after
+  #                     a boot, on a key after a log out, on a click on the avatar
+  #   login             never: the tty takes the password only
   security.pam.services =
     { ashd-lock.howdy.enable = true; }
     // lib.genAttrs [ "sudo" "polkit-1" ] (name: {
@@ -121,6 +123,7 @@ lib.mkIf face.enable {
         args = [ "quiet" "seteuid" "${faceFresh}/bin/face-fresh" "commit" ];
       };
     });
+  ashd.greeter.face.enable = true;
   systemd.tmpfiles.rules = [ "d /run/face-fresh 0755 root root -" ];
 
   services.linux-enable-ir-emitter = lib.mkIf face.emitter {
