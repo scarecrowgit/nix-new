@@ -81,7 +81,8 @@
       # modules/base/zsh.nix points the alias at ~/nix-new#Ivant-main. Here the desktop builds
       # (`pc` is a Host in ~/.ssh/config: the desktop, user vxwwx, key Mac.pem) and the result
       # is copied back; only the switch runs here, so sudo asks for the password once.
-      programs.zsh.shellAliases.rebuild = lib.mkForce "nixos-rebuild switch --flake ~/nix-new#${hostVars.hostName} --build-host pc --sudo --ask-sudo-password";
+      # nixos-rebuild asks for it itself: English layout first (modules/base/sudo-english.zsh).
+      programs.zsh.shellAliases.rebuild = lib.mkForce "_ashd_english_layout; nixos-rebuild switch --flake ~/nix-new#${hostVars.hostName} --build-host pc --sudo --ask-sudo-password";
     };
   };
 
