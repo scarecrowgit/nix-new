@@ -73,6 +73,9 @@ in
             zle -N sudo-command-line
             bindkey '\e\e' sudo-command-line
 
+            # sudo switches the keyboard to English before it asks for the password
+            source ${./sudo-english.zsh}
+
             # talosctl guard: machine config changes only with --mode=try (auto-rollback)
             # or --dry-run. 2026-10-01 a --mode=no-reboot network patch took
             # talos-worker02 fully offline and it had to be reinstalled.

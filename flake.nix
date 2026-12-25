@@ -172,6 +172,8 @@
         vm = import ./tests/vm.nix { inherit pkgs inputs; };
         # The graphical greeter path; cannot pass without GPU acceleration (see tests/vm.nix).
         vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "ashd"; };
+        # Who gets in at the login screen: greetd's PAM services, with and without the face.
+        greeter-pam = import ./tests/greeter-pam.nix { inherit pkgs inputs; };
       };
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;
