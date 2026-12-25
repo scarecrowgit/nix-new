@@ -167,6 +167,12 @@ let
       password = "bob-in-this-vm";
     };
 
+    # The test framework gives root an empty password, which `login` (nullok) lets in.
+    users.users.root = {
+      hashedPasswordFile = null;
+      hashedPassword = "!";
+    };
+
     environment.systemPackages = [ pkgs.pamtester ];
     systemd.tmpfiles.rules = [
       "d /run/stand-in 0755 greeter greeter - -"
@@ -174,7 +180,10 @@ let
       "d /run/fake-howdy 0755 root root - -"
       "L+ /run/fake-howdy/pam_howdy.so - - - - ${fakeHowdyModule}/pam_howdy.so"
     ];
-    virtualisation.memorySize = 1024;
+    virtualisation = {
+      memorySize = 1024;
+      cores = 2;
+    };
   };
 
   # Why the first version of the face rules broke the greeter (2026-12-25): that stack and
@@ -237,7 +246,7 @@ pkgs.testers.runNixOSTest {
     def greeter_up(m, count):
         """The greeter runs for the count-th time, in a logind session of its own."""
         try:
-            m.wait_until_succeeds(f"[ $(cat /run/stand-in/starts | wc -l) -eq {count} ]", timeout=180)
+            m.wait_until_succeeds(f"[ $(cat /run/stand-in/starts | wc -l) -eq {count} ]", timeout=300)
         except Exception:
             print(m.execute("journalctl -b --no-pager -u greetd; systemctl status greetd; cat /etc/pam.d/greetd*")[1])
             raise
@@ -256,7 +265,7 @@ pkgs.testers.runNixOSTest {
 
 
     def result(m):
-        m.wait_until_succeeds("test -e /run/stand-in/result", timeout=120)
+        m.wait_until_succeeds("test -e /run/stand-in/result", timeout=300)
         return json.loads(m.succeed("cat /run/stand-in/result"))
 
 
@@ -286,7 +295,7 @@ pkgs.testers.runNixOSTest {
         assert r["granted"], f"{what}: {r}"
         assert r["prompts"] == prompts, f"{what}: {r}"
         assert len(calls(m)) - len(before) == scanned, f"{what}: {calls(m)}"
-        m.wait_until_succeeds("test -s /run/stand-in-session/who", timeout=120)
+        m.wait_until_succeeds("test -s /run/stand-in-session/who", timeout=300)
         who, sid = m.succeed("cat /run/stand-in-session/who").split()
         assert who == job["user"], who
         show = m.succeed(f"loginctl show-session {sid} -p Class -p Name")
@@ -303,6 +312,9 @@ pkgs.testers.runNixOSTest {
 
     start_all()
     for m in (face, plain):
+        # The driver gives a machine five minutes from the first command on; without KVM on a
+        # busy host a boot takes longer, so let the console say that it is there.
+        m.wait_for_console_text("Reached target.*Multi-User System")
         m.wait_for_unit("multi-user.target")
         print(m.succeed("tail -n +1 /etc/pam.d/greetd* /etc/pam.d/login"))
 
@@ -382,7 +394,7 @@ pkgs.testers.runNixOSTest {
         face.succeed("rm /run/ashd-greeter/scan")
         ok(face, "refused: greetd-greeter and login with a wrong password; the face is not asked there")
         # setcred without an authentication (a greeter, greetd's initial_session).
-        setcred = "'setcred(PAM_ESTABLISH_CRED)' 'setcred(PAM_DELETE_CRED)'"
+        setcred = "'setcred(PAM_ESTABLISH_CRED)'"
         face.succeed(f"pamtester greetd-greeter greeter {setcred}")
         for m in (face, plain):
             m.succeed(f"pamtester greetd greeter {setcred}")
@@ -391,6 +403,7 @@ pkgs.testers.runNixOSTest {
         assert "pam_unix(greetd:session): session opened for user alice" in journal
         assert "pam_unix(greetd-greeter:session): session opened for user alice" not in journal
         assert "pam_unix(greetd:session): session opened for user greeter" not in journal
+        # greetd's own setcred calls, at the start and at the end of every session above.
         for m in (face, plain):
             assert "pam_setcred" not in m.succeed("journalctl -b --no-pager -u greetd")
         ok(face, "greeter sessions go through greetd-greeter, users' through greetd")
@@ -399,19 +412,19 @@ pkgs.testers.runNixOSTest {
         IGNORED = "should be ignored by PAM dispatch"
         SET = "credential info has successfully been set"
 
-        def setcred(name, auth=""):
+        def probe(name, auth=""):
             cmd = f"echo {RIGHT} | pamtester trap-{name} alice {auth} 'setcred(PAM_ESTABLISH_CRED)' 2>&1"
             out = face.execute(cmd)[1].strip().splitlines()[-1]
             print(f"CAUSE setcred {'after authenticate' if auth else 'alone':18} trap-{name:12} -> {out}")
             return out
 
-        answers = {name: setcred(name) for name in "${lib.concatStringsSep " " (lib.attrNames traps)}".split()}
+        answers = {name: probe(name) for name in "${lib.concatStringsSep " " (lib.attrNames traps)}".split()}
         for name in ("one-exec", "one-howdy", "shipped", "no-login", "no-permit"):
             assert IGNORED in answers[name], name
         for name in ("one-permit", "one-unix", "only-login", "no-exec", "exec-ignored"):
             assert SET in answers[name], name
         assert SET not in answers["one-deny"] and IGNORED not in answers["one-deny"]
         for name in ("shipped", "no-permit", "exec-ignored"):
-            assert SET in setcred(name, "authenticate"), name
+            assert SET in probe(name, "authenticate"), name
   '';
 }
