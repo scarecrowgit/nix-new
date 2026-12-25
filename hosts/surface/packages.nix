@@ -80,6 +80,12 @@ in
     packet-tracer-mcp # `pt-mcp`, the Packet Tracer MCP server Claude Code runs
   ]);
 
+  # Flatpak, for Sober (Roblox): it is closed source and shipped only through Flathub. The app
+  # itself is not declared here, it lives in the user's installation (`flatpak update` updates it):
+  #   flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  #   flatpak install --user flathub org.vinegarhq.Sober
+  services.flatpak.enable = true;
+
   # Octo Browser's fixed local API port (see the desktop's packages.nix).
   boot.kernel.sysctl."net.ipv4.ip_local_reserved_ports" = "58888";
 }
