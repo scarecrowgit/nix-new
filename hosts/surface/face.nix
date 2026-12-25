@@ -123,9 +123,9 @@ lib.mkIf face.enable {
         args = [ "quiet" "seteuid" "${faceFresh}/bin/face-fresh" "commit" ];
       };
     });
-  # Off for now: with the face rules in greetd's PAM stack greetd cannot open the greeter's own
-  # session ("pam_setcred: IGNORE") and there is no login screen, only the ttys. Comes back with
-  # the stack fixed on common/lumen-shell-pam and proven in a VM test.
+  # Off for now. The first PAM stack for it kept greetd from starting the login screen; the present
+  # one is proven by tests/greeter-pam.nix (`checks.x86_64-linux.greeter-pam`). `true` again once the
+  # new login screen has been seen to work here with the password: one new thing at a time.
   ashd.greeter.face.enable = false;
   systemd.tmpfiles.rules = [ "d /run/face-fresh 0755 root root -" ];
 
