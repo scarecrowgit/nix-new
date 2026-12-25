@@ -43,10 +43,12 @@
 
     # The niri fork (exports packages.<system>.niri): canvas mode, hidden workspaces,
     # title strips, view IPC — see ASHD-FORK.md there. Refresh the lock with
-    # `nix flake update niri` after every commit on its `ashd` branch. To build
+    # `nix flake update niri` after every commit on its branch. To build
     # against a local checkout instead: --override-input niri git+file:///path/to/niri
+    # For now `lumen-int`, the branch with the light, the switcher band and the overview in rows
+    # (NIRI_FOCUS_LIGHT in ashd-tokens needs it); back to `ashd` once it is merged there.
     niri = {
-      url = "github:scarecrowgit/niri/ashd";
+      url = "github:scarecrowgit/niri/lumen-int";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

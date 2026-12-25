@@ -217,16 +217,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798170115,
-        "narHash": "sha256-/ql7Enid6hBrT5l7Ex71+rnk7vV8hdY8ekMGs4miHh8=",
+        "lastModified": 1798188998,
+        "narHash": "sha256-S18RIODwz6X7JaK17Fu2KNybRTiml9wqFZU5A9ltR9s=",
         "owner": "scarecrowgit",
         "repo": "niri",
-        "rev": "df7f61a11e9e8ad2991f70f2d556613d1114b499",
+        "rev": "b7b9e4c68700dd178242f5b9c9fdffe15e4e32b2",
         "type": "github"
       },
       "original": {
         "owner": "scarecrowgit",
-        "ref": "ashd",
+        "ref": "lumen-int",
         "repo": "niri",
         "type": "github"
       }
