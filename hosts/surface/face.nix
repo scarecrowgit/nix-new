@@ -84,8 +84,8 @@ lib.mkIf face.enable {
   #   ashd-lock         always (the lock screen of a session someone already logged into; it
   #                     starts the check on a key press or after a resume, see README)
   #   sudo, polkit-1    only while the password is "fresh", see below
-  #   greetd            when the greeter asks for a scan (ashd.greeter.face below): once after
-  #                     a boot, on a key after a log out, on a click on the avatar
+  #   greetd            off for now, see ashd.greeter.face below; else when the greeter asks for a
+  #                     scan: once after a boot, on a key after a log out, on a click on the avatar
   #   login             never: the tty takes the password only
   security.pam.services =
     { ashd-lock.howdy.enable = true; }
@@ -123,7 +123,10 @@ lib.mkIf face.enable {
         args = [ "quiet" "seteuid" "${faceFresh}/bin/face-fresh" "commit" ];
       };
     });
-  ashd.greeter.face.enable = true;
+  # Off for now: with the face rules in greetd's PAM stack greetd cannot open the greeter's own
+  # session ("pam_setcred: IGNORE") and there is no login screen, only the ttys. Comes back with
+  # the stack fixed on common/lumen-shell-pam and proven in a VM test.
+  ashd.greeter.face.enable = false;
   systemd.tmpfiles.rules = [ "d /run/face-fresh 0755 root root -" ];
 
   services.linux-enable-ir-emitter = lib.mkIf face.emitter {
