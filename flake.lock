@@ -217,11 +217,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798287776,
-        "narHash": "sha256-P1K0MPvQ4gEBlFqZiS24pSuhl6Hp1N1k4H09bQQ0cjo=",
+        "lastModified": 1798303285,
+        "narHash": "sha256-GyOFJ81deO49ixtvEw4g6YCrJh6QmxhedkzA/P5v3JM=",
         "owner": "scarecrowgit",
         "repo": "niri",
-        "rev": "8371ce958d456eed89c0456555796682747ebd48",
+        "rev": "91c297a8977544d29970ebc177f6ea1170e12f46",
         "type": "github"
       },
       "original": {
