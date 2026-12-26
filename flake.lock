@@ -3,11 +3,11 @@
     "am-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798153251,
-        "narHash": "sha256-M3cvwYtA8U6U2HrEkyknzU1mxpUNTsgftnaYIj4XZFA=",
+        "lastModified": 1798297378,
+        "narHash": "sha256-sjf14g5VOicoSJrJRFjKvh2xKEoIDSiqJccFPFvRvYQ=",
         "owner": "scarecrowgit",
         "repo": "ashd-am",
-        "rev": "7c72667b0edc8344e6fdc3da260d6d92ebf53905",
+        "rev": "d5245a380bd54df1ab790d9c4657c87256a72224",
         "type": "github"
       },
       "original": {
@@ -121,11 +121,11 @@
     "fm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798150044,
-        "narHash": "sha256-rLOP3Qzg6Vdc/P3JqGQfAcvtyalY1woTXSk1pKokob4=",
+        "lastModified": 1798318608,
+        "narHash": "sha256-3m0vwYJ6ngThxRyofv6jAebyBnI8XP5Upde6kOJ4HSk=",
         "owner": "scarecrowgit",
         "repo": "ashd-fm",
-        "rev": "8bf5ef1ebb204f99b8ae26c0f62d893a34d5bbf4",
+        "rev": "b2b940a6e268495b91567bd4b9de59c15d7108c8",
         "type": "github"
       },
       "original": {
@@ -226,7 +226,7 @@
       },
       "original": {
         "owner": "scarecrowgit",
-        "ref": "lumen-int",
+        "ref": "ashd",
         "repo": "niri",
         "type": "github"
       }
