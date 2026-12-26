@@ -174,6 +174,8 @@
         vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "ashd"; };
         # Who gets in at the login screen: greetd's PAM services, with and without the face.
         greeter-pam = import ./tests/greeter-pam.nix { inherit pkgs inputs; };
+        # The drawn greeter on that stack: every theme, a wrong and a right password, log out.
+        vm-login = import ./tests/vm-login.nix { inherit pkgs inputs; };
       };
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;
