@@ -8,6 +8,7 @@
     ./cleanup
     ./build-priority.nix
     ./memory.nix
+    ./name-lookups.nix
     ./zsh.nix
     ./starship.nix
     ./tmux.nix
