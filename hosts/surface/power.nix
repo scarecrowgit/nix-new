@@ -71,8 +71,96 @@ let
       done
     '';
   };
+
+  # The processor's peak power limit (RAPL PL4) after a resume. On 2026-12-28 the laptop came
+  # back from its first hibernation with a peak limit of 15 W, while the firmware's own
+  # short-term limit is 60 W. With it one loaded core ran at 0.7–1.7 GHz instead of 4.8, the
+  # package never drew more than 6 W (22–29 W before), and everything was three to four times
+  # slower: the terminal took a second or two to open, the face check 7–9 s. The power profile
+  # does not change this limit and the kernel has no other handle on it here (the processor
+  # thermal PCI device is hidden); writing 45 W by hand on 2026-12-29 brought the speed back.
+  #
+  # So the limit of this boot is written down once, and after every resume it is put back if
+  # it has dropped. It is looked at three times, because when the firmware lowers it is not
+  # known yet (it was found hours after that resume). Nothing is raised above the remembered
+  # value.
+  peakLimit = pkgs.writeShellApplication {
+    name = "cpu-peak-limit";
+    runtimeInputs = with pkgs; [ coreutils ];
+    text = ''
+      # The two variables are for trying the script against a fake tree; the services set none.
+      zone=''${CPU_PEAK_ZONE:-/sys/class/powercap/intel-rapl:0}
+      kept=''${CPU_PEAK_KEPT:-/run/cpu-peak-limit}
+      limit=
+      for n in 0 1 2 3; do
+        if [ "$(cat "$zone/constraint_''${n}_name" 2>/dev/null)" = peak_power ]; then
+          limit=$zone/constraint_''${n}_power_limit_uw
+        fi
+      done
+      if [ -z "$limit" ]; then
+        echo "no peak power limit here; nothing to keep"
+        exit 0
+      fi
+
+      case "''${1:-}" in
+        remember)
+          # Once per boot (/run is empty then): a later start must not write down a limit
+          # that has already dropped.
+          if [ ! -e "$kept" ]; then
+            cat "$limit" > "$kept"
+          fi
+          echo "peak power limit to keep: $(cat "$kept") uW (now $(cat "$limit") uW)"
+          ;;
+        restore)
+          [ -r "$kept" ] || exit 0
+          was=$(cat "$kept")
+          for wait in ''${CPU_PEAK_WAITS:-0 15 45}; do
+            sleep "$wait"
+            now=$(cat "$limit")
+            if [ "$now" -lt "$was" ]; then
+              echo "$was" > "$limit"
+              echo "peak power limit was $now uW after the resume; back to $was uW"
+            fi
+          done
+          echo "peak power limit after the resume: $(cat "$limit") uW"
+          ;;
+        *)
+          echo "usage: cpu-peak-limit remember|restore" >&2
+          exit 2
+          ;;
+      esac
+    '';
+  };
+
+  # A unit wanted by a sleep target and ordered after it runs when the laptop is awake again.
+  sleepTargets = [
+    "suspend.target"
+    "hibernate.target"
+    "hybrid-sleep.target"
+    "suspend-then-hibernate.target"
+  ];
 in
 {
+  systemd.services.cpu-peak-limit-remember = {
+    description = "Remember the processor's peak power limit of this boot";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${lib.getExe peakLimit} remember";
+    };
+  };
+
+  systemd.services.cpu-peak-limit-restore = {
+    description = "Put the processor's peak power limit back after a resume";
+    wantedBy = sleepTargets;
+    after = sleepTargets;
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe peakLimit} restore";
+    };
+  };
+
   systemd.services.ashd-power-rapl = {
     description = "Publish averaged RAPL power draw for the ashd battery view";
     wantedBy = [ "multi-user.target" ];
