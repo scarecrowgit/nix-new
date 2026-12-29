@@ -131,11 +131,16 @@ lib.mkIf face.enable {
   security.pam.services =
     { ashd-lock.${backend}.enable = true; }
     // lib.genAttrs [ "sudo" "polkit-1" ] (name: {
-      ${backend}.enable = true;
       # Gaze puts itself 10 before pam_unix, which leaves no room for `face-fresh pending`
-      # between the two. 100 before it, with the rules below 50 to either side. Unused
-      # while Howdy is the backend.
-      gaze.order = config.security.pam.services.${name}.rules.auth.unix.order - 100;
+      # between the two. 100 before it, with the rules below 50 to either side. (One
+      # definition for both backends: `${backend}.enable` next to `gaze.order` would define
+      # `gaze` twice when Gaze is the backend.)
+      ${backend} = {
+        enable = true;
+      }
+      // lib.optionalAttrs (backend == "gaze") {
+        order = config.security.pam.services.${name}.rules.auth.unix.order - 100;
+      };
       # The phone rule: the face only counts for a while after the password was typed.
       # /run/face-fresh/<user> is touched when a password is accepted for sudo or polkit and
       # is gone after a reboot (/run is a tmpfs), so the first sudo after a boot and the first
