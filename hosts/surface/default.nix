@@ -21,6 +21,7 @@
     ./face.nix
     ./touch.nix
     ./remote-build.nix
+    ./home-lan.nix
     ./psr.nix
     ./desktop.nix
     ./packages.nix

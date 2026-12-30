@@ -16,6 +16,7 @@
     ./storage.nix
     ./archive-links.nix
     ./rgb.nix
+    ./wake-on-lan.nix
     ./remote-builder.nix
   ];
 

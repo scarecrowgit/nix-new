@@ -3,13 +3,15 @@
 # SSH; what the desktop already has (the linux-surface kernel, ashd) is not rebuilt at all, it
 # is just copied back. When the desktop is unreachable, builds run here as before.
 #
-# The connection goes over tailscale (the desktop's tailscale address), so it works away from
-# home as well; the laptop needs `sudo tailscale up` once. root's nix-daemon logs in with this
+# The connection goes to the desktop's fixed address on the home network. Away from home that
+# network is reached over tailscale through the router (./home-lan.nix); the laptop needs
+# `sudo tailscale up` once. root's nix-daemon logs in with this
 # laptop's own SSH host key, which the desktop accepts for the nix-builder user only.
 { ... }:
 
 let
-  desktopTailscaleIp = "100.105.6.124";
+  # Reserved for the desktop in the router's DHCP.
+  desktopIp = "192.168.77.10";
   desktopHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDieQ7r5YHbU74zb4VmjeTvbZDLO2u2ZiQRGm2R7bNkK";
 in
 {
@@ -36,10 +38,11 @@ in
 
   programs.ssh.extraConfig = ''
     Host abyss
-      HostName ${desktopTailscaleIp}
+      HostName ${desktopIp}
   '';
   programs.ssh.knownHosts.abyss = {
-    hostNames = [ "abyss" desktopTailscaleIp "192.168.100.2" ];
+    # 100.105.6.124 is its tailscale address, for when tailscale runs there too.
+    hostNames = [ "abyss" desktopIp "100.105.6.124" ];
     publicKey = desktopHostKey;
   };
 }

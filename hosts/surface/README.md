@@ -14,6 +14,7 @@
 | `face.nix` | вход по лицу: Howdy + ИК-камера Windows Hello (`face` в `vars.nix`) |
 | `desktop.nix` | ashd как на ПК + тачпад (обёртка над общим конфигом niri), idle включён |
 | `packages.nix` | набор с ПК без runpod-cli |
+| `home-lan.nix` | домашняя сеть `192.168.77.0/24` откуда угодно: маршрут через tailscale роутера |
 | `kernel.nix` | ядро linux-surface и модули клавиатуры в initrd, общие для системы и образа |
 | `installer.nix` | установочный образ (`system.build.installerIso`) |
 
