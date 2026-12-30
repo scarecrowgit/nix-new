@@ -24,7 +24,8 @@ hosts/abyss/          the desktop: default, boot, storage, disk-layout, hardware
 hosts/surface/        the laptop: the same, plus kernel, power, face, touch, installer
 modules/base/         shared system settings: nix, locale, boot, fonts, zsh, starship,
                       tmux, gh, docker/, openvpn/
-modules/apps/         kitty, yazi, flclashx, claude-desktop, browsers, meetrec, fastfetch/, neovim/
+modules/apps/         kitty, yazi, flclashx, claude-desktop, antigravity, browsers, meetrec,
+                      fastfetch/, neovim/
 packages/             programs that nixpkgs lacks (`nix build .#<name>`)
 overlays/discord.nix  Discord newer than the pinned nixpkgs has
 tests/                greeter-pam.nix (who gets in at the login screen), disk layout checks

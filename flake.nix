@@ -127,6 +127,7 @@
         flclashx = pkgs.callPackage ./packages/flclashx { };
         learnharness = pkgs.callPackage ./packages/learnharness { };
         multica = pkgs.callPackage ./packages/multica { };
+        antigravity-hub = pkgs.callPackage ./packages/antigravity-hub { };
         jcode = jcodePkg;
         jcode-desktop = pkgs.callPackage ./packages/jcode-desktop {
           craneLib = inputs.crane.mkLib pkgs;
