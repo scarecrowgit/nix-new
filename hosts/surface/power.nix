@@ -3,7 +3,12 @@
 # ashd already does its part: the battery panel reads UPower, quick settings show the
 # network through NetworkManager, and the shell locks on logind's PrepareForSleep, so a
 # suspended laptop always wakes to the lock screen.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # Power draw by domain for the shell's battery view. The RAPL energy counters under
@@ -243,5 +248,17 @@ in
     HandleLidSwitch = "suspend-then-hibernate";
     HandleLidSwitchExternalPower = "suspend";
     HandleLidSwitchDocked = "ignore";
+    # After a resume logind waits this long before it reacts to the lid: 30 s by default, so
+    # that a dock and its displays are found first. The shell locks only when logind announces
+    # the sleep, so a lid closed within that time left the laptop awake and unlocked until the
+    # time was over. No dock is used with this laptop; 3 s is past the end of an unlock and
+    # still leaves the lid switch time to report "open" after a wake.
+    HoldoffTimeoutSec = "3s";
   };
+
+  # NixOS reloads logind when its unit changes, not when logind.conf does: without this a
+  # changed setting above would wait for the next boot.
+  systemd.services.systemd-logind.restartTriggers = [
+    config.environment.etc."systemd/logind.conf".source
+  ];
 }
