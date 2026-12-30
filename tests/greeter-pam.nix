@@ -213,11 +213,16 @@ pkgs.testers.runNixOSTest {
 
   node.specialArgs = {
     inherit inputs;
-    hostVars = import ../hosts/surface/vars.nix;
+    # The greeter's face sign-in is Howdy's (the ashd module knows no other), so the test keeps
+    # that backend whatever answers at the laptop's lock screen and sudo (Gaze since 2026-12-29).
+    hostVars = lib.recursiveUpdate (import ../hosts/surface/vars.nix) {
+      face = { backend = "howdy"; gaze = false; };
+    };
   };
 
   nodes.face = {
-    imports = [ common ../hosts/surface/face.nix ];
+    # face.nix names services.gaze even when it is off; the laptop imports its module in default.nix.
+    imports = [ common inputs.gaze.nixosModules.default ../hosts/surface/face.nix ];
     services.howdy.package = fakeHowdy;
     # Whatever the laptop has at the moment: this machine is about the face.
     ashd.greeter.face.enable = lib.mkForce true;
