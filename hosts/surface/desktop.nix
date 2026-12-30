@@ -67,6 +67,13 @@
             scroll-factor vertical=0.3 horizontal=0.6
         }
     }
+
+    // AyuGram multiplies touchpad scrolling much less than Electron apps do, so at 0.3 it is
+    // slow. A rule counts for both axes and for a mouse wheel.
+    window-rule {
+        match app-id=r#"^com\.ayugram\.desktop$"#
+        scroll-factor 3.0
+    }
   '';
   # modules/desktop/niri.nix sets this to /etc/niri/config.kdl; here niri starts on the wrapper.
   systemd.user.services.niri.environment.NIRI_CONFIG = lib.mkForce "/etc/niri/laptop.kdl";
