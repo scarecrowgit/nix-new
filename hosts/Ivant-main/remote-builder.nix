@@ -1,5 +1,5 @@
 # This machine builds for the surface laptop (hosts/surface/remote-build.nix): its nix-daemon
-# connects as nix-builder over SSH (tailscale) and runs `nix-daemon --stdio` here, so the
+# connects as nix-builder over SSH (to 192.168.77.10, see there) and runs `nix-daemon --stdio` here, so the
 # laptop's rebuilds and dev builds compile on this CPU and only the results travel back.
 #
 # nix-builder is a system user that can do nothing but that: the only key it accepts is the
