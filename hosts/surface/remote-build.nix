@@ -3,17 +3,12 @@
 # SSH; what the desktop already has (the linux-surface kernel, ashd) is not rebuilt at all, it
 # is just copied back. When the desktop is unreachable, builds run here as before.
 #
-# The desktop has one address since 2026-12-31, 192.168.77.10: on the home network it is reached
-# directly, away from home through tailscale, where the home router routes 192.168.77.0/24 (the
-# laptop then needs `sudo tailscale set --accept-routes`). The desktop's own tailscale address
-# is not used any more. root's nix-daemon logs in with this laptop's own SSH host key, which
-# the desktop accepts for the nix-builder user only.
+# The connection goes over tailscale (the desktop's tailscale address), so it works away from
+# home as well; the laptop needs `sudo tailscale up` once. root's nix-daemon logs in with this
+# laptop's own SSH host key, which the desktop accepts for the nix-builder user only.
 { ... }:
 
 let
-  desktopAddress = "192.168.77.10";
-  # Not an address to connect to any more; `Host pc` in ~/.ssh/config still checks the
-  # desktop's host key under this name (HostKeyAlias), so it stays in the known hosts.
   desktopTailscaleIp = "100.105.6.124";
   desktopHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDieQ7r5YHbU74zb4VmjeTvbZDLO2u2ZiQRGm2R7bNkK";
 in
@@ -41,14 +36,10 @@ in
 
   programs.ssh.extraConfig = ''
     Host ivant-main
-      HostName ${desktopAddress}
+      HostName ${desktopTailscaleIp}
   '';
   programs.ssh.knownHosts.ivant-main = {
-    hostNames = [
-      "ivant-main"
-      desktopAddress
-      desktopTailscaleIp
-    ];
+    hostNames = [ "ivant-main" desktopTailscaleIp "192.168.100.2" ];
     publicKey = desktopHostKey;
   };
 }
