@@ -5,7 +5,7 @@
 #   disk-migrate cleanup [--yes] [--force]
 #                                 after the reboot: delete the old home copy on root
 #
-# Defaults come from hosts/Ivant-main/disk-layout.nix (DM_DEFAULT_*); every DM_*
+# Defaults come from hosts/abyss/disk-layout.nix (DM_DEFAULT_*); every DM_*
 # can be overridden, and DM_SKIP_CHECKS=1 skips the root/mount/process checks
 # (tests only).
 
@@ -113,7 +113,7 @@ cmd_home() {
 
 Copied. The old home on root is untouched until 'disk-migrate cleanup'.
 Next:
-  nixos-rebuild boot --flake /home/$DM_USER/nix-new#$(hostname)
+  nixos-rebuild boot --flake /home/$DM_USER/nixos-setup#$(hostname)
   reboot
   # then check: findmnt $DM_HOME; findmnt /tmp
   disk-migrate cleanup

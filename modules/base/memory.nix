@@ -8,7 +8,7 @@
 # window stalled the whole session while pages were read back from that drive.
 #
 # zram takes the swap traffic into compressed RAM first; a swap file on the
-# NVMe (hosts/Ivant-main/storage.nix, priority 10) is the overflow.
+# NVMe (hosts/abyss/storage.nix, priority 10) is the overflow.
 
 {
   zramSwap = {

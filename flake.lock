@@ -16,6 +16,35 @@
         "type": "github"
       }
     },
+    "ashd": {
+      "inputs": {
+        "am-src": "am-src",
+        "crane": [
+          "crane"
+        ],
+        "fm-src": "fm-src",
+        "home-manager": [
+          "home-manager"
+        ],
+        "niri": "niri",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798673053,
+        "narHash": "sha256-3lc2xGNzU1Hk/EsQiU35n1JGYxd9qis65z3acYCcgb0=",
+        "owner": "scarecrowgit",
+        "repo": "ashd",
+        "rev": "fd1b92738179397550070770986cdbf1c0909ba7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "scarecrowgit",
+        "repo": "ashd",
+        "type": "github"
+      }
+    },
     "betterfox": {
       "flake": false,
       "locked": {
@@ -234,6 +263,7 @@
     "niri": {
       "inputs": {
         "nixpkgs": [
+          "ashd",
           "nixpkgs"
         ]
       },
@@ -328,18 +358,16 @@
     },
     "root": {
       "inputs": {
-        "am-src": "am-src",
+        "ashd": "ashd",
         "betterfox": "betterfox",
         "claude-desktop": "claude-desktop",
         "crane": "crane",
         "disko": "disko",
-        "fm-src": "fm-src",
         "gaze": "gaze",
         "home-manager": "home-manager",
         "jcode-desktop-src": "jcode-desktop-src",
         "jcode-src": "jcode-src",
         "lanzaboote": "lanzaboote",
-        "niri": "niri",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "relax-src": "relax-src",

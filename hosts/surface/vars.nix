@@ -7,7 +7,7 @@
   stateVersion = "26.11";
   kbdLayouts = [ "us" "ru" ];
   # Left Alt and left Super swapped (the right ones stay). The layout switch is a niri bind, not
-  # an XKB option, as on the desktop (see ../Ivant-main/vars.nix).
+  # an XKB option, as on the desktop (see ../abyss/vars.nix).
   xkbOptions = "altwin:swap_lalt_lwin";
   layoutSwitchKey = "Ctrl+Space";
   terminal = "kitty";

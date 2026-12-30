@@ -6,7 +6,7 @@
 # the system (./kernel.nix; built once, it is already in the store), so the keyboard and
 # touchpad work in the live system, and root accepts the desktop's SSH key, so nixos-anywhere
 # can start right away. On the laptop: boot it, `nmtui` for Wi-Fi, read the IP off the
-# screen. The rest happens from Ivant-main (README, "Установка").
+# screen. The rest happens from abyss (README, "Установка").
 #
 # The image is a separate NixOS system; it only borrows this host's inputs and SSH keys.
 { config, inputs, hostVars, lib, ... }:
@@ -39,7 +39,7 @@ let
         services.getty.helpLine = lib.mkAfter ''
 
           Surface installer: `nmtui` for Wi-Fi, then `ip -4 a` for the address.
-          Root already accepts the key of Ivant-main; continue there with nixos-anywhere.
+          Root already accepts the key of abyss; continue there with nixos-anywhere.
         '';
 
         image.baseName = lib.mkForce "surface-installer";

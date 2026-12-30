@@ -27,7 +27,7 @@ let
     add_newline = true;
     command_timeout = 500;
     palette = "ashd";
-    # Colours follow the kitty window of docs/design det-14: the directory in accent, the
+    # Colours follow the kitty window of ashd's docs/design det-14: the directory in accent, the
     # branch muted, the prompt character green; the frame lines are muted.
     format = ''
       [┌───────────────────────────────────────────────────>](fg_muted)

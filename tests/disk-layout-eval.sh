@@ -2,7 +2,7 @@
 # Eval-level checks for the disk layout (docs/superpowers/specs/2026-12-11-disk-layout-design.md).
 # Run from the repo root: bash tests/disk-layout-eval.sh
 set -u
-c='.#nixosConfigurations.Ivant-main.config'
+c='.#nixosConfigurations.abyss.config'
 fail=0
 check() { # name expected actual
   if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: expected [$2] got [$3]"; fail=1; fi
@@ -29,5 +29,5 @@ guard() { "$psc" /nonexistent "$1" >/dev/null 2>&1 && echo allowed || echo refus
 check guard-boot   refused "$(guard boot)"
 check guard-switch refused "$(guard switch)"
 check guard-dry    allowed "$(guard dry-activate)"
-check harness-back yes "$(nix eval --json --file hosts/Ivant-main/disk-layout.nix backFromArchive | grep -q '.harness/cargo-target' && echo yes || echo no)"
+check harness-back yes "$(nix eval --json --file hosts/abyss/disk-layout.nix backFromArchive | grep -q '.harness/cargo-target' && echo yes || echo no)"
 exit $fail

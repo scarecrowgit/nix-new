@@ -1,8 +1,9 @@
--- Headless check of the ashd colourschemes against the board (docs/design/pages/det-14).
+-- Headless check of the ashd colourschemes against the board (docs/design/pages/det-14 of
+-- scarecrowgit/ashd).
 --
 --   nvim --headless -u NONE -i NONE -l check_themes.lua <nvim config dir> <board.html> [<alt nvim.lua>]
 --
--- Run by `cargo test -p ashd-tokens --test nvim_themes` (which renders the generated palette into
+-- Run by checks.x86_64-linux.ashd-setup, through `cargo test -p ashd-tokens --test nvim_themes` (which renders the generated palette into
 -- $ASHD_STATE_DIR first and isolates HOME / XDG_*). For every theme: `:colorscheme ashd-<t>`
 -- loads without error, the key groups resolve to the board's `D[theme]` values (Lumen: tokens.json), the 16
 -- terminal colours equal a0..a15, the lualine theme has the board's mode colours. With an alt

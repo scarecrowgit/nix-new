@@ -240,7 +240,7 @@ in
   # against TLP, and thermald (from the Surface profile) already handles the thermals.
   services.power-profiles-daemon.enable = true;
 
-  # The shared niri config (modules/desktop/niri/input.nix) says `disable-power-key-handling` (on the desktop the key powers
+  # The shared niri config (ashd: modules/desktop/niri/input.nix) says `disable-power-key-handling` (on the desktop the key powers
   # off through logind), so logind decides here as well: the key and the lid put it to sleep.
   services.logind.settings.Login = {
     HandlePowerKey = "suspend-then-hibernate";

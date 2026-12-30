@@ -2,7 +2,7 @@
 # at the five groups of facts. `fastfetch` draws it as a picture (kitty), and
 # `fastfetch -c ~/.config/fastfetch/text.jsonc` in line characters, which is also what a
 # terminal without kitty's graphics gets.
-{ lib, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 
 let
   white = "38;2;255;255;255";
@@ -53,7 +53,7 @@ let
   '') // { parallel = false; }; # it talks to the terminal, and so does fastfetch
 
   # The shell's font is a token of the current ashd theme; fastfetch reads only GTK and Qt
-  tokens = builtins.fromJSON (builtins.readFile ../../../ashd/tokens/tokens.json);
+  tokens = builtins.fromJSON (builtins.readFile "${inputs.ashd}/ashd/tokens/tokens.json");
   interfaceFont = run "interface-font" ''
     state="''${ASHD_STATE_DIR:-''${XDG_STATE_HOME:-$HOME/.local/state}/ashd}"
     case "$(cat "$state/theme" 2>/dev/null)" in

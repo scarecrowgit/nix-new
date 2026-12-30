@@ -1,11 +1,12 @@
 { config, hostVars, lib, pkgs, ... }:
 
 {
-  # Same as ../Ivant-main/desktop.nix, except: no NIRI_RING_SPIN (it
+  # Same as ../abyss/desktop.nix, except: no NIRI_RING_SPIN (it
   # redraws every frame), no fixed output (niri picks the eDP mode and scale itself), and
   # the idle stages are on.
   ashd = {
     enable = true;
+    user = hostVars.userName;
     theme = "ash";
     shell.enable = true;
 
@@ -48,7 +49,7 @@
     };
   };
 
-  # The touchpad. ashd.input (modules/desktop) has mouse options only, and the niri config
+  # The touchpad. ashd.input has mouse options only, and the niri config
   # is one generated file, so this host runs a small wrapper: it includes that file and adds
   # a `touchpad` block; niri merges an `input` section from an include field by field. The
   # pair is validated with the fork's `niri validate` on every build (system.checks below).
@@ -75,7 +76,7 @@
         scroll-factor 3.0
     }
   '';
-  # modules/desktop/niri.nix sets this to /etc/niri/config.kdl; here niri starts on the wrapper.
+  # The ashd module sets this to /etc/niri/config.kdl; here niri starts on the wrapper.
   systemd.user.services.niri.environment.NIRI_CONFIG = lib.mkForce "/etc/niri/laptop.kdl";
 
   # Build-time check: the wrapper plus the shared config parse with the fork's validator.

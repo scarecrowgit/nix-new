@@ -7,11 +7,11 @@
     # services.gaze and security.pam.services.<name>.gaze, used by ./face.nix.
     inputs.gaze.nixosModules.default
 
-    # The same base, apps and ashd desktop as Ivant-main.
+    # The same base, apps and ashd desktop as abyss.
     ../../modules/base
     ../../modules/base/openvpn
     ../../modules/apps
-    ../../modules/desktop
+    inputs.ashd.nixosModules.default
 
     ./hardware-configuration.nix
     ./disko.nix
@@ -35,10 +35,7 @@
     ../../modules/base/build-priority.nix
   ];
 
-  nixpkgs.overlays = [
-    (import ../../overlays/discord.nix)
-    (import ../../overlays/ashd.nix inputs)
-  ];
+  nixpkgs.overlays = [ (import ../../overlays/discord.nix) ];
 
   networking.hostName = hostVars.hostName;
   networking.networkmanager = {
@@ -68,7 +65,7 @@
     # Only for the very first login (greeter, sudo): change it with `passwd` right away.
     initialPassword = "surface";
     openssh.authorizedKeys.keys = [
-      # The desktop's key: deploys from Ivant-main (`nixos-rebuild --target-host`, see README).
+      # The desktop's key: deploys from abyss (`nixos-rebuild --target-host`, see README).
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFbsTrHW3FsH99mVxfxLalT0OBi/Su9dFg7R7QMHJ/ZD itaruraev44@gmail.com"
       # Mac.pem (~/.ssh/Mac.pem on the desktop and here).
       "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC8lTVlA7g4l/48Yb4fOPLO86aCMDeYIEvxWSE0lhJsTenOoe3dyKS0DaIugrwjh/DOn/EzmbtKi1LW1kiYsEI47nB+JQKFaeGQhEYM+gqkOyl5qByU95CuvBrlluAZICnnJgH9Uc7oNfwSXj+DZuVQLG1lJe+evS/xnq+uEH1aDNn6Wn/T4onCiKBYQJvyi5viphxv8EvOCwCdjoFbME/W7GyvsXKXYBPHbPmxKcMWlTWky2871xmx7lF3ZYlF1uHhEheT8WFqYuSzuprlWn5vDibpWlkWazr4stCOiNqo9uzCIOXumI9SBVmst2ceaUegV+8yF2KsntVNjTFufim9"
@@ -80,17 +77,17 @@
     useUserPackages = true;
     users.${hostVars.userName} = {
       home.stateVersion = hostVars.stateVersion;
-      # modules/base/zsh.nix points the alias at ~/nix-new#Ivant-main. Here the desktop builds
+      # modules/base/zsh.nix runs nixos-rebuild here, as root. On the laptop the desktop builds
       # (`pc` is a Host in ~/.ssh/config: the desktop, user vxwwx, key Mac.pem) and the result
       # is copied back; only the switch runs here, so sudo asks for the password once.
       # nixos-rebuild asks for it itself: English layout first (modules/base/sudo-english.zsh).
-      programs.zsh.shellAliases.rebuild = lib.mkForce "_ashd_english_layout; nixos-rebuild switch --flake ~/nix-new#${hostVars.hostName} --build-host pc --sudo --ask-sudo-password";
+      programs.zsh.shellAliases.rebuild = lib.mkForce "_ashd_english_layout; nixos-rebuild switch --flake ~/nixos-setup#${hostVars.hostName} --build-host pc --sudo --ask-sudo-password";
     };
   };
 
   system.stateVersion = hostVars.stateVersion;
 
-  # Deploys from Ivant-main (`nixos-rebuild --target-host vxwwx@surface --sudo`) copy the
+  # Deploys from abyss (`nixos-rebuild --target-host vxwwx@surface --sudo`) copy the
   # closure as vxwwx, and the daemon takes unsigned paths only from trusted users. wheel
   # already has sudo, so this gives it nothing new.
   nix.settings.trusted-users = [ "root" "@wheel" ];

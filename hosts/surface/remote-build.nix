@@ -1,4 +1,4 @@
-# Ivant-main builds for this laptop (its side: ../Ivant-main/remote-builder.nix). Every build
+# abyss builds for this laptop (its side: ../abyss/remote-builder.nix). Every build
 # the laptop's nix-daemon runs, `rebuild` and dev builds included, goes to the desktop over
 # SSH; what the desktop already has (the linux-surface kernel, ashd) is not rebuilt at all, it
 # is just copied back. When the desktop is unreachable, builds run here as before.
@@ -16,7 +16,7 @@ in
   nix.distributedBuilds = true;
   nix.buildMachines = [
     {
-      hostName = "ivant-main";
+      hostName = "abyss";
       sshUser = "nix-builder";
       sshKey = "/etc/ssh/ssh_host_ed25519_key";
       protocol = "ssh-ng";
@@ -35,11 +35,11 @@ in
   };
 
   programs.ssh.extraConfig = ''
-    Host ivant-main
+    Host abyss
       HostName ${desktopTailscaleIp}
   '';
-  programs.ssh.knownHosts.ivant-main = {
-    hostNames = [ "ivant-main" desktopTailscaleIp "192.168.100.2" ];
+  programs.ssh.knownHosts.abyss = {
+    hostNames = [ "abyss" desktopTailscaleIp "192.168.100.2" ];
     publicKey = desktopHostKey;
   };
 }

@@ -9,7 +9,7 @@
   environment.sessionVariables.KITTY_CONFIG_DIRECTORY = "/etc/kitty";
 
   environment.etc."kitty/kitty.conf".text = ''
-    # Managed by nix-new. Colours and tab bar: ~/.local/state/ashd/generated/kitty.conf.
+    # Managed by nixos-setup. Colours and tab bar: ~/.local/state/ashd/generated/kitty.conf.
     font_family      JetBrainsMono Nerd Font
     font_size        11.0
 
@@ -45,7 +45,7 @@
     map ctrl+t launch --cwd=current --type=overlay tmux-sessionizer
     map ctrl+y paste_from_clipboard
 
-    # Written by `ashd theme apply` (docs/design det-14: colours, cursor, selection, borders,
+    # Written by `ashd theme apply` (ashd, docs/design det-14: colours, cursor, selection, borders,
     # tabs, 16 ANSI); the CLI live-reloads kitty with SIGUSR1 afterwards.
     include ~/.local/state/ashd/generated/kitty.conf
 

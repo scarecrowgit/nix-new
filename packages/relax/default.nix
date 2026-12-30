@@ -1,7 +1,7 @@
 # Relax (github:makepad/relax): a live compiler and JIT runtime for Rust. `relax run`,
 # `relax test` and `relax check` run a Cargo package from source with no rustc in the
 # loop, so iterating on ashd needs no local cargo build; real binaries still come only
-# from the nix build (packages/ashd).
+# from the nix build (scarecrowgit/ashd).
 #
 # Upstream ships no Cargo.lock. The workspace has no crates.io dependencies (all path
 # crates), so ./Cargo.lock is just `cargo generate-lockfile --offline` of the pinned

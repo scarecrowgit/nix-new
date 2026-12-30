@@ -52,7 +52,7 @@ stdenv.mkDerivation rec {
 
   # a wrapper, not a symlink: Flutter resolves lib/ and data/ from /proc/self/exe.
   # TUN needs FlClashCore setuid-root next to the executable, impossible in the
-  # store, so prefer the copy modules/desktop/flclashx.nix keeps in tunDir
+  # store, so prefer the copy modules/apps/flclashx.nix keeps in tunDir
   postFixup = ''
     makeShellWrapper $out/opt/FlClashX/FlClashX $out/bin/${pname} "''${gappsWrapperArgs[@]}" \
       --run 'if [ "$(cat ${passthru.tunDir}/.source 2>/dev/null)" = '"$out/opt/FlClashX"' ]; then exec ${passthru.tunDir}/FlClashX "$@"; fi'

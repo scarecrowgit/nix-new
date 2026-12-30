@@ -2,7 +2,7 @@
 --
 -- Every colour is read from the palette `ashd theme apply` generates from the design
 -- tokens (lua/ashd/palette.lua); this file holds the mapping only, as drawn on the board
--- "Terminal and LazyVim" (docs/design/pages/det-14):
+-- "Terminal and LazyVim" (docs/design/pages/det-14 of scarecrowgit/ashd):
 --   * accent only for keywords, the cursor, the current line number, matches, the active tab;
 --   * strings green, numbers and constants magenta, types blue, functions bold fg;
 --     punctuation and operators muted; comments italic;

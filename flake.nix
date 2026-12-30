@@ -1,5 +1,5 @@
 {
-  description = "Ivant's NixOS flake: niri fork + ashd shell";
+  description = "Ivant's NixOS machines: abyss (desktop) and surface (laptop)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -45,29 +45,20 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Cargo builds with a shared dependency-artifact derivation (packages/ashd)
+    # Cargo builds with a shared dependency-artifact derivation (packages/jcode-desktop, ashd)
     crane.url = "github:ipetkov/crane";
 
-    # The niri fork (exports packages.<system>.niri): canvas mode, hidden workspaces,
-    # title strips, view IPC — see ASHD-FORK.md there. Refresh the lock with
-    # `nix flake update niri` after every commit on its `ashd` branch. To build
-    # against a local checkout instead: --override-input niri git+file:///path/to/niri
-    niri = {
-      url = "github:scarecrowgit/niri/ashd";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # GPUI file manager (ashd-fm), built by packages/fm
-    fm-src = {
-      url = "github:scarecrowgit/ashd-fm";
-      flake = false;
-    };
-
-    # GPUI activity monitor (ashd-am), built by packages/am. Refresh with
-    # `nix flake update am-src` after pushing.
-    am-src = {
-      url = "github:scarecrowgit/ashd-am";
-      flake = false;
+    # The desktop: the Rust shell, the niri fork, File Manager and Activity Monitor, and the
+    # NixOS module that ties them together (options `ashd.*`, set in hosts/*/desktop.nix).
+    # Refresh with `nix flake update ashd` after a merge there. To build against a local
+    # checkout instead: --override-input ashd path:/path/to/ashd
+    ashd = {
+      url = "github:scarecrowgit/ashd";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+        crane.follows = "crane";
+      };
     };
 
     # Relax (packages/relax): Rust JIT from makepad, used to run and test ashd crates
@@ -118,23 +109,18 @@
           modules = [ hostPath ];
         };
 
-      # Same overlay set the hosts use, so `nix build .#fm` and the system agree.
+      # The overlay the ashd module gives the hosts: the VM test needs its packages too.
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
-        overlays = [ (import ./overlays/ashd.nix inputs) ];
+        overlays = [ inputs.ashd.overlays.default ];
       };
 
-      hasAshdLock = builtins.pathExists ./ashd/Cargo.lock;
       jcodePkg = pkgs.callPackage ./packages/jcode { };
       browserAgentBridgePkg = pkgs.callPackage ./packages/browser-agent-bridge { };
     in
     {
       packages.${system} = {
-        niri = inputs.niri.packages.${system}.niri;
-        fm = pkgs.fm;
-        am = pkgs.am;
-        ashd-cursors = pkgs.ashd-cursors;
         octo-browser = pkgs.callPackage ./packages/octo-browser { };
         dolphin-anty = pkgs.callPackage ./packages/dolphin-anty { };
         adspower = pkgs.callPackage ./packages/adspower { };
@@ -159,28 +145,19 @@
         relax = pkgs.callPackage ./packages/relax { src = inputs.relax-src; };
         # Run before the first `nixos-rebuild boot` of the disk layout (see its runbook).
         disk-migrate = pkgs.callPackage ./packages/disk-migrate {
-          layout = import ./hosts/Ivant-main/disk-layout.nix;
-          inherit (import ./hosts/Ivant-main/vars.nix) userName;
+          layout = import ./hosts/abyss/disk-layout.nix;
+          inherit (import ./hosts/abyss/vars.nix) userName;
         };
-      }
-      # The workspace lands in ./ashd from another agent; until it has a lockfile
-      # there is nothing to build and the attribute stays out of the flake.
-      // lib.optionalAttrs hasAshdLock { ashd = pkgs.ashd; };
-
-      devShells.${system} = lib.optionalAttrs (builtins.pathExists ./ashd/shell.nix) {
-        default = import ./ashd/shell.nix { inherit pkgs; };
       };
 
       nixosModules.base = import ./modules/base;
 
       checks.${system} = {
-        vm = import ./tests/vm.nix { inherit pkgs inputs; };
-        # The graphical greeter path; cannot pass without GPU acceleration (see tests/vm.nix).
-        vm-greeter = import ./tests/vm.nix { inherit pkgs inputs; greeterKind = "ashd"; };
         # Who gets in at the login screen: greetd's PAM services, with and without the face.
         greeter-pam = import ./tests/greeter-pam.nix { inherit pkgs inputs; };
-        # The drawn greeter on that stack: every theme, a wrong and a right password, log out.
-        vm-login = import ./tests/vm-login.nix { inherit pkgs inputs; };
+        # The shell's tests that read this repository: a glyph for every pinned app, the
+        # colours of the Neovim config.
+        ashd-setup = inputs.ashd.lib.setupCheck { inherit pkgs; setup = self; };
       };
 
       nixosConfigurations = lib.genAttrs hostNames mkHost;

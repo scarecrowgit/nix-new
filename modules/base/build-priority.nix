@@ -24,7 +24,7 @@ in
     # Default is max-jobs = cores = nproc, i.e. up to 16×16 threads and as many
     # parallel rustc/link steps as fit — the memory, not the CPU, is what then
     # pushes the desktop into swap. 4 jobs × 6 cores by default; a host can give one
-    # big derivation more (Ivant-main: 12, for the surface kernel).
+    # big derivation more (abyss: 12, for the surface kernel).
     max-jobs = 4;
     cores = lib.mkDefault 6;
   };

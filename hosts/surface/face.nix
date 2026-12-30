@@ -16,7 +16,7 @@
 # lid closed).
 #
 # The login screen takes the face too, right after a boot (the user's choice, 2026-12-22;
-# ashd.greeter.face, modules/desktop/session.nix). The tty takes the password only, and for
+# ashd.greeter.face, session.nix of the ashd module). The tty takes the password only, and for
 # sudo and polkit the face counts only for a while after the password was last typed (the
 # rule phones use): see security.pam.services below.
 #

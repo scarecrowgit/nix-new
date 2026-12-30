@@ -7,7 +7,7 @@
 # profile, and the Intel CPU/GPU modules.
 #
 # That kernel is built from source and is in no binary cache: about an hour on the laptop.
-# Build it on Ivant-main and copy it over (nixos-anywhere / `--target-host`, see README).
+# Build it on abyss and copy it over (nixos-anywhere / `--target-host`, see README).
 # The kernel choice and the initrd keyboard modules are in ./kernel.nix, shared with the
 # installer image (./installer.nix).
 #

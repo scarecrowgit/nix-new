@@ -1,4 +1,4 @@
-# One-shot data move for the disk layout in hosts/Ivant-main/disk-layout.nix.
+# One-shot data move for the disk layout in hosts/abyss/disk-layout.nix.
 {
   lib,
   writeShellApplication,

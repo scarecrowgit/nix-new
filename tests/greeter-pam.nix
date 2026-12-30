@@ -1,5 +1,5 @@
 # NixOS VM test of what decides at the login screen: greetd, its PAM services and the face
-# module's place in them (modules/desktop/session.nix, hosts/surface/face.nix).
+# module's place in them (ashd: modules/desktop/session.nix; here: hosts/surface/face.nix).
 #
 #   nix build .#checks.x86_64-linux.greeter-pam -L     # no GPU needed; without KVM it runs
 #                                                      # too, only slower
@@ -141,8 +141,8 @@ let
   common = { config, lib, pkgs, ... }: {
     imports = [
       # The ashd.* options without the rest of the desktop, and the module under test.
-      ({ config, lib, pkgs, inputs, ... }@args: removeAttrs (import ../modules/desktop args) [ "imports" ])
-      ../modules/desktop/session.nix
+      ({ config, lib, pkgs, inputs, ... }@args: removeAttrs (import "${inputs.ashd}/modules/desktop" args) [ "imports" ])
+      "${inputs.ashd}/modules/desktop/session.nix"
     ];
 
     ashd = {
@@ -153,7 +153,7 @@ let
       niriPackage = pkgs.emptyDirectory;
     };
     services.greetd.settings.default_session.command = lib.mkForce "${greeter}";
-    # In the `login` stack of both hosts (modules/desktop/portals.nix).
+    # In the `login` stack of both hosts (ashd: modules/desktop/portals.nix).
     services.gnome.gnome-keyring.enable = true;
 
     users.users.alice = {

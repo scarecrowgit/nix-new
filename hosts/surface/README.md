@@ -1,8 +1,8 @@
 # surface — Surface Laptop 4 (i7)
 
-Второй хост этого флейка, рядом с `Ivant-main`. Корневой `flake.nix` подхватывает его сам
+Второй хост этого флейка, рядом с `abyss`. Корневой `flake.nix` подхватывает его сам
 (каждая папка в `hosts/`); ради него добавлены только inputs `nixos-hardware` и `disko`.
-Модули (`modules/base`, `apps`, `desktop`), оверлеи и пакеты общие с ПК, хост ПК не менялся.
+Модули (`modules/base`, `modules/apps`), рабочий стол (input `ashd`), оверлеи и пакеты общие с ПК, хост ПК не менялся.
 
 | Файл | Что там |
 |---|---|
@@ -24,7 +24,7 @@
 ## Почему собирать на ПК
 
 Ядро linux-surface собирается из исходников и в кэше его нет: на самом ноуте это около часа.
-Поэтому система собирается на Ivant-main и копируется на ноут: при установке через
+Поэтому система собирается на abyss и копируется на ноут: при установке через
 nixos-anywhere, потом через `nixos-rebuild --target-host`.
 
 ## Установка
@@ -41,7 +41,7 @@ nixos-anywhere, потом через `nixos-rebuild --target-host`.
 ### 1. Образ на флешку (ПК)
 
 ```bash
-cd ~/nix-new
+cd ~/nixos-setup
 nix build .#nixosConfigurations.surface.config.system.build.installerIso -o result-iso
 lsblk   # найти флешку, например /dev/sdX: всё на ней будет стёрто
 sudo dd if=result-iso/iso/surface-installer.iso of=/dev/sdX bs=4M status=progress conv=fsync
@@ -63,7 +63,7 @@ sudo dd if=result-iso/iso/surface-installer.iso of=/dev/sdX bs=4M status=progres
 ### 3. Установка с ПК
 
 ```bash
-cd ~/nix-new
+cd ~/nixos-setup
 read -rs LUKS && printf %s "$LUKS" > /tmp/secret.key && unset LUKS   # пароль диска
 nix run github:nix-community/nixos-anywhere -- \
   --flake .#surface \
@@ -182,14 +182,14 @@ Howdy узнаёт редко (по журналу `pam_howdy` за 16–23.12.2
 С ПК (основной путь, ядро не пересобирается на ноуте):
 
 ```bash
-nixos-rebuild switch --flake ~/nix-new#surface --target-host vxwwx@surface --sudo --ask-sudo-password
+nixos-rebuild switch --flake ~/nixos-setup#surface --target-host vxwwx@surface --sudo --ask-sudo-password
 ```
 
 Inputs общие с ПК (`nix flake update` в корне обновляет оба хоста). Ядро linux-surface
 пересобирается только при обновлении `nixpkgs` или `nixos-hardware`, так что
 `nix flake update nixos-hardware` лучше делать на ПК и раскатывать оттуда.
 
-На самом ноуте `rebuild` (алиас) тоже работает, если там склонирован `~/nix-new`.
+На самом ноуте `rebuild` (алиас) тоже работает, если там склонирован `~/nixos-setup`.
 
 ## Проверка
 
@@ -197,7 +197,7 @@ Inputs общие с ПК (`nix flake update` в корне обновляет �
 (`system.checks` в `desktop.nix`). Собрать без установки:
 
 ```bash
-nix build ~/nix-new#nixosConfigurations.surface.config.system.build.toplevel
+nix build ~/nixos-setup#nixosConfigurations.surface.config.system.build.toplevel
 ```
 
 ## Если что-то не так

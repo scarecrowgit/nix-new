@@ -1,4 +1,4 @@
-{ inputs, lib, pkgs, config, ... }:
+{ inputs, lib, pkgs, config, hostVars, ... }:
 
 let
   self = inputs.self;
@@ -282,7 +282,7 @@ in
             gco = "git checkout";
             gb  = "git branch";
 
-            rebuild = "sudo nixos-rebuild switch --flake ~/nix-new#Ivant-main";
+            rebuild = "sudo nixos-rebuild switch --flake ~/nixos-setup#${hostVars.hostName}";
             update  = "nix flake update";
             clean   = "sudo nix-collect-garbage -d";
             list-gens = "nixos-rebuild list-generations";

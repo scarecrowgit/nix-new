@@ -1,6 +1,6 @@
 { pkgs, inputs, ... }:
 
-# The desktop's set (../Ivant-main/packages.nix), copied rather than imported so
+# The desktop's set (../abyss/packages.nix), copied rather than imported so
 # the laptop can drift from it. Left out: runpod-cli, whose source is a git+file input on
 # the desktop's /mnt/storage, so a rebuild on the laptop itself could not fetch it.
 

@@ -8,7 +8,7 @@ result
 *.swp
 *.swo
 
-# Rust build output and verification screenshots written by `cargo xtask`
+# Build output of the shell, from when it lived here (now scarecrowgit/ashd)
 /ashd/target/
 /ashd/target-notes/
 result-*
