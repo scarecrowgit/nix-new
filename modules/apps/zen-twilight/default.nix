@@ -41,18 +41,26 @@ in
     (hm: {
       imports = [ inputs.zen-browser.homeModules.twilight ];
 
-      # Claude Code keeps user-scope MCP servers in ~/.claude.json, a file it
-      # also rewrites with its own state, so the entry is merged in, not owned.
+      # Claude Code keeps user-scope MCP servers in ~/.claude.json, Antigravity (the app and
+      # `agy`) in ~/.gemini/config/mcp_config.json. Both rewrite these files themselves, so
+      # the entry is merged in, not owned. Antigravity's has no `type`, and `+` keeps what it
+      # adds to the entry, such as `disabled`.
       home.activation.zenBrowserMcp = hm.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        cfg="$HOME/.claude.json"
-        [ -s "$cfg" ] || echo '{}' > "$cfg"
-        tmp="$(mktemp "$cfg.XXXXXX")"
-        if ${pkgs.jq}/bin/jq --argjson s ${lib.escapeShellArg (builtins.toJSON bridgeMcpServer)} \
-             '.mcpServers["zen-browser"] = $s' "$cfg" > "$tmp"; then
-          chmod 600 "$tmp" && mv "$tmp" "$cfg"
-        else
-          rm -f "$tmp"; echo "zen-browser MCP: $cfg is not valid JSON, left as is" >&2
-        fi
+        zenBrowserMcp() {
+          local cfg="$1" filter="$2" tmp
+          mkdir -p "$(dirname "$cfg")"
+          [ -s "$cfg" ] || echo '{}' > "$cfg"
+          tmp="$(mktemp "$cfg.XXXXXX")"
+          if ${pkgs.jq}/bin/jq --argjson s ${lib.escapeShellArg (builtins.toJSON bridgeMcpServer)} \
+               "$filter" "$cfg" > "$tmp"; then
+            chmod 600 "$tmp" && mv "$tmp" "$cfg"
+          else
+            rm -f "$tmp"; echo "zen-browser MCP: $cfg is not valid JSON, left as is" >&2
+          fi
+        }
+        zenBrowserMcp "$HOME/.claude.json" '.mcpServers["zen-browser"] = $s'
+        zenBrowserMcp "$HOME/.gemini/config/mcp_config.json" \
+          '.mcpServers["zen-browser"] += ($s | del(.type))'
       '';
 
       # jcode drives Zen through the Browser Agent Bridge. `jcode browser setup`
