@@ -32,11 +32,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798673053,
-        "narHash": "sha256-3lc2xGNzU1Hk/EsQiU35n1JGYxd9qis65z3acYCcgb0=",
+        "lastModified": 1798677138,
+        "narHash": "sha256-orALdHCUCi6icA45g6l+bsT5sKwlpoUrLQ4J/q/fWFM=",
         "owner": "scarecrowgit",
         "repo": "ashd",
-        "rev": "fd1b92738179397550070770986cdbf1c0909ba7",
+        "rev": "0b81675ea9e4256a95611ad398eef1bc925e3876",
         "type": "github"
       },
       "original": {
@@ -150,11 +150,11 @@
     "fm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798318608,
-        "narHash": "sha256-3m0vwYJ6ngThxRyofv6jAebyBnI8XP5Upde6kOJ4HSk=",
+        "lastModified": 1798676485,
+        "narHash": "sha256-16sRFD++qVd0TyCjor5IdgCnWAVIkAcKuBizzLqQrzQ=",
         "owner": "scarecrowgit",
         "repo": "ashd-fm",
-        "rev": "b2b940a6e268495b91567bd4b9de59c15d7108c8",
+        "rev": "5ff31f78c6c4446e1be1d2a061b3abdbf43737ed",
         "type": "github"
       },
       "original": {
