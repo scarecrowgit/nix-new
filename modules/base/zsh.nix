@@ -197,6 +197,19 @@ in
               zstyle ":completion:*:options" auto-description "%d"
             '
           '')
+            # kitty's prompt marks (OSC 133), nothing else of its shell integration. When the
+            # window gets narrower (a new one opens next to it), a prompt line drawn to the full
+            # width wraps and zsh redraws one row too low, which leaves a second prompt, as if
+            # Enter was pressed. kitty clears a marked prompt before it rewraps the text.
+            # Turned off in ../apps/kitty.nix (no-rc), so that it is loaded only here.
+            (lib.mkAfter ''
+              if [[ -n $KITTY_INSTALLATION_DIR ]]; then
+                KITTY_SHELL_INTEGRATION="no-cursor no-title no-cwd no-complete no-sudo"
+                autoload -Uz -- "$KITTY_INSTALLATION_DIR/shell-integration/zsh/kitty-integration"
+                kitty-integration
+                unfunction kitty-integration
+              fi
+            '')
             # After starship's own init. Sourced twice (it is written to allow that): now, so
             # that the first prompt folds too, and behind the deferred plugins and zstyles,
             # whose defaults it replaces.

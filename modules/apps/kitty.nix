@@ -13,7 +13,7 @@
     font_family      JetBrainsMono Nerd Font
     font_size        11.0
 
-    # Shell integration is sourced and configured manually
+    # Loaded by hand in modules/base/zsh.nix, only the prompt marks
     shell_integration no-rc
 
     background_opacity 0.95
